@@ -11,9 +11,18 @@
 #   Open survalloc.Rproj and source this file:
 #     source("inst/sup_info/table_and_figure_supplement.R")
 #
+# Required packages: ggplot2
+#
 # Outputs (relative to the package root)
-#   inst/sup_info/results/FigureS1.eps
-#   inst/sup_info/results/supplement_numbers.csv   Ledger of cited numbers
+#   inst/sup_info/results/FigureS1.eps            Multipliers for several hazard
+#                                                 ratios and dropout rates
+#   inst/sup_info/results/FigureS2.eps            Power and follow-up time
+#   inst/sup_info/results/tableS1_events.tex      Event-driven analysis
+#   inst/sup_info/results/tableS2_model.tex       Weibull survival times and
+#                                                 delayed treatment effect
+#   inst/sup_info/results/tableS3_pattern.tex     Accrual pattern
+#   inst/sup_info/results/tableS4_interim.tex     Times of interim analyses
+#   inst/sup_info/results/supplement_numbers.csv  Ledger of cited numbers
 # =============================================================================
 
 if (!file.exists("DESCRIPTION") ||
@@ -29,9 +38,44 @@ data_dir    <- file.path("inst", "sup_info", "data")
 results_dir <- file.path("inst", "sup_info", "results")
 if (!dir.exists(results_dir)) dir.create(results_dir, recursive = TRUE)
 
+read_data <- function(name) {
+  path <- file.path(data_dir, paste0(name, ".rds"))
+  if (!file.exists(path)) {
+    stop(sprintf("'%s' not found; run data_generate_supplement.R first.", path),
+         call. = FALSE)
+  }
+  readRDS(path)
+}
+
+figS1_data    <- read_data("figS1_data")
+events_data   <- read_data("events_data")
+maturity_data <- read_data("maturity_data")
+model_data    <- read_data("model_data")
+pattern_data  <- read_data("pattern_data")
+interim_data  <- read_data("interim_data")
+SET <- events_data$settings
+
 BASE_SIZE <- 24
 LW        <- 1.2
+PS        <- 3
+LKW       <- unit(2.5, "cm")
 DPI       <- 800
+
+# Okabe-Ito colour palette (colour-blind friendly)
+OKABE <- c("#E69F00", "#56B4E9", "#009E73", "#F0E442",
+           "#0072B2", "#D55E00", "#CC79A7", "#000000")
+
+theme_paper <- function(base_size = BASE_SIZE) {
+  theme_bw(base_size = base_size) +
+    theme(strip.background = element_rect(fill = "white", colour = "black"),
+          strip.text       = element_text(face = "plain"),
+          panel.grid.minor = element_blank(),
+          legend.position  = "bottom",
+          legend.box       = "vertical",
+          legend.key.width = LKW,
+          legend.spacing.y = unit(0.1, "cm"),
+          plot.margin      = margin(8, 14, 8, 8))
+}
 
 # Save a figure as an 800 dpi EPS file (see table_and_figure_manuscript.R)
 use_cairo <- isTRUE(capabilities("cairo"))
@@ -48,16 +92,306 @@ save_figure <- function(plot, name, width, height) {
   message("Figure saved: ", f_eps)
 }
 
-figS1_data <- readRDS(file.path(data_dir, "figS1_data.rds"))
-pS1 <- ggplot(figS1_data$curve, aes(x = .data$x, y = .data$y)) +
-  geom_line(linewidth = LW) +
-  theme_bw(base_size = BASE_SIZE)
-save_figure(pS1, "FigureS1", width = 12, height = 9)
+write_tex <- function(lines, filename) {
+  writeLines(lines, con = filename)
+  message("LaTeX table saved: ", filename)
+}
 
+# Fixed-point formatting; NA becomes "---". The small number makes sprintf()
+# round halves up (1.5625 becomes 1.563), which it does not do by itself.
+fmt <- function(x, digits = 3, na = "---") {
+  ifelse(is.na(x), na, sprintf(paste0("%.", digits, "f"), x + 1e-9 * sign(x)))
+}
+
+# Labels shared by the figures
+example_label <- function(x) {
+  factor(SET$LABELS[x], levels = unname(SET$LABELS))
+}
+ratio_label <- function(r) factor(paste0(r, ":1"), paste0(SET$R, ":1"))
+METHODS <- c("kappa_F", "kappa_R", "kappa_LR", "kappa_0", "kappa_S")
+METHOD_COLOURS <- stats::setNames(OKABE[c(1, 2, 8, 6, 5)], METHODS)
+METHOD_LABELS <- c(kappa_F  = expression(kappa[F]),
+                   kappa_R  = expression(kappa[R]),
+                   kappa_LR = expression(kappa[LR]),
+                   kappa_0  = expression(kappa[0]),
+                   kappa_S  = expression(kappa[S]))
+METHOD_TEX <- c(kappa_F = "$\\kappa_{\\rm F}$", kappa_R = "$\\kappa_{\\rm R}$",
+                kappa_LR = "$\\kappa_{\\rm LR}$", kappa_0 = "$\\kappa_{0}$",
+                kappa_S = "$\\kappa_{\\rm S}$")
+
+# =============================================================================
+# Figure S1: multipliers for several hazard ratios and dropout probabilities
+# =============================================================================
+shown1 <- c("kappa_F", "kappa_R", "kappa_0", "kappa_S")
+d1 <- do.call(rbind, lapply(shown1, function(m) {
+  data.frame(HR = paste("HR =", figS1_data$curve$HR),
+             d = paste("d =", figS1_data$curve$d), r = figS1_data$curve$r,
+             method = m, kappa = figS1_data$curve[[m]])
+}))
+d1$method <- factor(d1$method, shown1)
+pS1 <- ggplot(d1, aes(x = .data$r, y = .data$kappa, colour = .data$method,
+                      linetype = .data$method)) +
+  geom_line(linewidth = LW) +
+  facet_grid(HR ~ d) +
+  scale_colour_manual(values = METHOD_COLOURS[shown1],
+                      labels = METHOD_LABELS[shown1]) +
+  scale_linetype_manual(values = c("dotdash", "dotted", "solid", "dashed"),
+                        labels = METHOD_LABELS[shown1]) +
+  labs(x = expression("Randomization ratio " * italic(r)),
+       y = "Accrual rate multiplier", colour = NULL, linetype = NULL) +
+  theme_paper()
+save_figure(pS1, "FigureS1", width = 16, height = 14)
+
+# =============================================================================
+# Figure S2: difference in power from the 1:1 trial for several follow-up times
+# =============================================================================
+mat <- maturity_data$result
+d2 <- mat[mat$method != "1:1", ]
+d2$panel_r  <- ratio_label(d2$r)
+d2$panel_HR <- paste("HR =", d2$HR)
+d2$method   <- factor(d2$method, METHODS)
+pS2 <- ggplot(d2, aes(x = .data$f, y = 100 * .data$difference,
+                      colour = .data$method, shape = .data$method)) +
+  geom_hline(yintercept = 0, colour = "grey50", linewidth = LW / 2) +
+  geom_line(linewidth = LW, show.legend = FALSE) +
+  geom_point(size = 1.5 * PS) +
+  facet_grid(panel_HR ~ panel_r) +
+  scale_x_continuous(breaks = sort(unique(d2$f))) +
+  scale_colour_manual(values = METHOD_COLOURS, labels = METHOD_LABELS) +
+  scale_shape_manual(values = c(15, 17, 1, 19, 18), labels = METHOD_LABELS) +
+  labs(x = "Follow-up time after the end of accrual (months)",
+       y = "Difference in power (percentage points)", colour = "Multiplier",
+       shape = "Multiplier") +
+  theme_paper()
+save_figure(pS2, "FigureS2", width = 16, height = 12)
+
+# =============================================================================
+# Table S1: power and type I error rate of the event-driven analysis
+# =============================================================================
+ev <- events_data$result
+# Values (%) of one multiplier for the ratios SET$R, or of the 1:1 trial
+rate <- function(x, method, digits) {
+  x <- x[x$method == method, ]
+  if (method == "1:1") return(fmt(100 * x$reject, digits))
+  paste(fmt(100 * x$reject[match(SET$R, x$r)], digits), collapse = " & ")
+}
+tabS1_block <- function(example) {
+  alt  <- ev[ev$example == example & ev$hypothesis == "alternative", ]
+  null <- ev[ev$example == example & ev$hypothesis == "null", ]
+  c(paste0("\\multicolumn{7}{l}{", SET$LABELS[[example]], " ($\\alpha = ",
+           SET$EXAMPLES[[example]]$alpha, "$, $1 - \\beta = ",
+           SET$EXAMPLES[[example]]$power, "$)} \\\\"),
+    paste0("1:1 trial & \\multicolumn{3}{c}{", rate(alt, "1:1", 1),
+           "} & \\multicolumn{3}{c}{", rate(null, "1:1", 2), "} \\\\"),
+    vapply(METHODS, function(m) {
+      paste0(METHOD_TEX[[m]], " & ", rate(alt, m, 1), " & ", rate(null, m, 2),
+             " \\\\")
+    }, character(1L)))
+}
+n_sim_text <- formatC(SET$N_SIM, format = "d", big.mark = ",")
+tabS1_lines <- c(
+  "\\begin{table}[p]",
+  "\\centering",
+  paste0("\\caption{Simulated power and type I error rate (\\%) of the ",
+         "one-sided log-rank test when each trial is analyzed at the number ",
+         "of events expected at the end of the trial (", n_sim_text,
+         " simulated trials for each value).}"),
+  "\\label{tab:events}",
+  "\\begin{tabular}{lrrrrrr}",
+  "\\toprule",
+  paste0(" & \\multicolumn{3}{c}{Power} & ",
+         "\\multicolumn{3}{c}{Type I error rate} \\\\"),
+  "\\cmidrule(lr){2-4} \\cmidrule(lr){5-7}",
+  paste0("Multiplier & ", paste(rep(paste0(SET$R, ":1"), 2), collapse = " & "),
+         " \\\\"),
+  "\\midrule",
+  tabS1_block("phase2"),
+  "\\midrule",
+  tabS1_block("phase3"),
+  "\\midrule",
+  tabS1_block("cv"),
+  "\\bottomrule",
+  "\\end{tabular}",
+  "\\end{table}"
+)
+write_tex(tabS1_lines, file.path(results_dir, "tableS1_events.tex"))
+
+# =============================================================================
+# Table S2: Weibull survival times and delayed treatment effect
+# =============================================================================
+mod <- model_data$result
+cases <- unique(mod[c("shape", "effect_delay")])
+tabS2_row <- function(k) {
+  x <- mod[mod$shape == cases$shape[k] &
+             mod$effect_delay == cases$effect_delay[k], ]
+  title <- if (cases$shape[k] != 1) {
+    paste0("Weibull, shape ", cases$shape[k])
+  } else if (cases$effect_delay[k] > 0) {
+    paste0("Exponential, effect after ", cases$effect_delay[k], " months")
+  } else {
+    "Exponential, proportional hazards"
+  }
+  c(paste0("\\multicolumn{4}{l}{", title, "} \\\\"),
+    paste0("1:1 trial & \\multicolumn{3}{c}{", rate(x, "1:1", 1), "} \\\\"),
+    vapply(METHODS, function(m) {
+      paste0(METHOD_TEX[[m]], " & ", rate(x, m, 1), " \\\\")
+    }, character(1L)))
+}
+tabS2_body <- unlist(lapply(seq_len(nrow(cases)), function(k) {
+  c(tabS2_row(k), if (k < nrow(cases)) "\\midrule")
+}))
+tabS2_lines <- c(
+  "\\begin{table}[p]",
+  "\\centering",
+  paste0("\\caption{Simulated power (\\%) of the one-sided log-rank test in ",
+         "the phase 3 oncology example with Weibull survival times and with a ",
+         "treatment effect that starts after a delay (", n_sim_text,
+         " simulated trials for each value).}"),
+  "\\label{tab:model}",
+  "\\begin{tabular}{l@{\\hspace{3em}}r@{\\hspace{2em}}r@{\\hspace{2em}}r}",
+  "\\toprule",
+  paste0("Multiplier & ", paste(paste0(SET$R, ":1"), collapse = " & "),
+         " \\\\"),
+  "\\midrule",
+  tabS2_body,
+  "\\bottomrule",
+  "\\end{tabular}",
+  "",
+  "\\smallskip",
+  paste0("\\parbox{\\textwidth}{\\footnotesize The control median is 18 ",
+         "months for all distributions. The trials are designed for ",
+         "proportional hazards; with a delay, the hazard ratio is 1 until the ",
+         "start of the effect.}"),
+  "\\end{table}"
+)
+write_tex(tabS2_lines, file.path(results_dir, "tableS2_model.tex"))
+
+# =============================================================================
+# Table S3: accrual pattern
+# =============================================================================
+pat <- pattern_data$result
+tabS3_body <- unlist(lapply(names(SET$EXAMPLES), function(example) {
+  x <- pat[pat$example == example, ]
+  c(paste0("\\multicolumn{9}{l}{", SET$LABELS[[example]], "} \\\\"),
+    vapply(unique(x$pattern), function(p) {
+      y <- x[x$pattern == p, ]
+      y <- y[match(SET$R, y$r), ]
+      paste0(paste0(toupper(substr(p, 1, 1)), substr(p, 2, nchar(p))), " & ",
+             fmt(y$tau[1L], 1), " & ", fmt(y$theta[1L], 3), " & ",
+             paste(fmt(c(y$kappa_R, y$kappa_S), 3), collapse = " & "), " \\\\")
+    }, character(1L)),
+    if (example != names(SET$EXAMPLES)[length(SET$EXAMPLES)]) "\\midrule")
+}))
+tabS3_lines <- c(
+  "\\begin{table}[p]",
+  "\\centering",
+  "\\caption{Multipliers for three accrual patterns.}",
+  "\\label{tab:pattern}",
+  "\\begin{tabular}{lrrrrrrrr}",
+  "\\toprule",
+  paste0(" & & & \\multicolumn{3}{c}{", METHOD_TEX[["kappa_R"]],
+         "} & \\multicolumn{3}{c}{", METHOD_TEX[["kappa_S"]], "} \\\\"),
+  "\\cmidrule(lr){4-6} \\cmidrule(lr){7-9}",
+  paste0("Accrual rate & $\\tau_{1}$ & $\\theta$ & ",
+         paste(rep(paste0(SET$R, ":1"), 2), collapse = " & "), " \\\\"),
+  "\\midrule",
+  tabS3_body,
+  "\\bottomrule",
+  "\\end{tabular}",
+  "",
+  "\\smallskip",
+  paste0("\\parbox{\\textwidth}{\\footnotesize The rate changes in the middle ",
+         "of the accrual period of the 1:1 trial with a constant rate: from ",
+         "50\\% to 150\\% of this rate (increasing) or from 150\\% to 50\\% ",
+         "(decreasing). $\\tau_{1}$, duration of the 1:1 trial (months); ",
+         "$\\theta$, ratio of the event probabilities of the two groups.}"),
+  "\\end{table}"
+)
+write_tex(tabS3_lines, file.path(results_dir, "tableS3_pattern.tex"))
+
+# =============================================================================
+# Table S4: times of interim analyses
+# =============================================================================
+int <- interim_data$result
+tabS4_body <- unlist(lapply(names(SET$EXAMPLES), function(example) {
+  x <- int[int$example == example, ]
+  vapply(sort(unique(x$fraction)), function(q) {
+    y <- x[x$fraction == q, ]
+    y <- y[match(SET$R, y$r), ]
+    paste0(SET$LABELS[[example]], " & ", 100 * q, " & ", fmt(y$time_1[1L], 2),
+           " & ", paste(fmt(y$time_r, 2), collapse = " & "), " \\\\")
+  }, character(1L))
+}))
+tabS4_lines <- c(
+  "\\begin{table}[p]",
+  "\\centering",
+  paste0("\\caption{Time (months) at which a given percentage of the events ",
+         "is expected in the 1:1 trial and in $r$:1 trials of the same ",
+         "duration.}"),
+  "\\label{tab:interim}",
+  "\\begin{tabular}{lrrrrr}",
+  "\\toprule",
+  paste0("Example & Events (\\%) & 1:1 & ",
+         paste(paste0(SET$R, ":1"), collapse = " & "), " \\\\"),
+  "\\midrule",
+  tabS4_body,
+  "\\bottomrule",
+  "\\end{tabular}",
+  "\\end{table}"
+)
+write_tex(tabS4_lines, file.path(results_dir, "tableS4_interim.tex"))
+
+# =============================================================================
 # Ledger of the numbers cited in the Supporting Information (same columns as
 # manuscript_numbers.csv; keys must differ from those of the manuscript)
-ledger_df <- data.frame(key = character(0), value = numeric(0),
-                        digits = integer(0), text = character(0),
-                        description = character(0), source = character(0))
+# =============================================================================
+ledger <- list()
+add_num <- function(key, value, digits, description, source) {
+  if (key %in% names(ledger)) {
+    stop(sprintf("Duplicated ledger key '%s'.", key), call. = FALSE)
+  }
+  if (length(value) != 1L || !is.finite(value)) {
+    stop(sprintf("Ledger value '%s' must be a single finite number.", key),
+         call. = FALSE)
+  }
+  ledger[[key]] <<- data.frame(key = key, value = value, digits = digits,
+                               text = sprintf(paste0("%.", digits, "f"),
+                                              value),
+                               description = description, source = source,
+                               stringsAsFactors = FALSE)
+}
+
+# Smallest and largest difference in power with kappa_0 (percentage points)
+add_range <- function(key, x, description, source) {
+  x <- 100 * x$difference[x$method == "kappa_0"]
+  add_num(paste0(key, "_min"), min(x), 1,
+          paste("Smallest difference in power with kappa_0,", description),
+          source)
+  add_num(paste0(key, "_max"), max(x), 1,
+          paste("Largest difference in power with kappa_0,", description),
+          source)
+}
+add_range("events_diff", ev[ev$hypothesis == "alternative", ],
+          "event-driven analysis", "events_data$result")
+add_range("maturity_diff", mat, "follow-up times", "maturity_data$result")
+add_range("weibull_diff", mod[mod$shape != 1, ], "Weibull survival times",
+          "model_data$result")
+add_range("late_effect_diff", mod[mod$effect_delay > 0, ],
+          "delayed treatment effect", "model_data$result")
+# Largest change of kappa_S by the accrual pattern
+constant <- pat[pat$pattern == "constant", ]
+change <- abs(pat$kappa_S - constant$kappa_S[match(paste(pat$example, pat$r),
+                                                   paste(constant$example,
+                                                         constant$r))])
+add_num("pattern_change_kappaS", max(change), 3,
+        "Largest change of kappa_S by the accrual pattern",
+        "pattern_data$result")
+add_num("interim_delay_max", max(int$difference), 2,
+        "Largest delay of an interim analysis (months)", "interim_data$result")
+
+ledger_df <- do.call(rbind, ledger)
+rownames(ledger_df) <- NULL
 utils::write.csv(ledger_df, file.path(results_dir, "supplement_numbers.csv"),
                  row.names = FALSE)
+message("Ledger saved: ", file.path(results_dir, "supplement_numbers.csv"),
+        " (", nrow(ledger_df), " numbers)")
