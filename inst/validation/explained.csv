@@ -1,1 +1,5 @@
 script,item,reason,evidence
+reproduce_Hsieh1992,"p1 = 0.1, p2 = 0.4, ratio = 1.50, Freedman","The required number of events is 51.9998, so that rounding of the normal quantiles decides whether it is rounded up to 52 or 53","With the quantiles 1.96 and 0.842 the number is 52.015, and 53 events give the published 68 patients"
+reproduce_Rubinstein1981,quantile,"The article used approximate normal quantiles","The approximation 26.2.22 of Abramowitz and Stegun reproduces 895 of the 896 values after rounding; column computed_approx of the result"
+reproduce_Rubinstein1981,"Table 3, tau = 0.5, Delta = 1.5, power = 0.9, n = 160","Probable misprint of 3.26 as 3.25","The computed value is 3.264 with the approximate quantiles, with which the other 895 values agree"
+reproduce_Yung2025,"Alt 3 (3:2), duration (months)","The published sample size does not give the duration at which the authors fixed this design","The text of the article describes this design with other numbers (an increase by 9 from 133 to 142 patients), and a separate C++ program gives the duration of the package"
