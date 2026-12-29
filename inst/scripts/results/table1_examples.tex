@@ -1,0 +1,33 @@
+\begin{table}[p]
+\centering
+\caption{Accrual rate multipliers for three example trials and sample sizes when the accrual rate is multiplied by $\kappa_{0} = (1 + r)^{2} / (4 r)$.}
+\label{tab:examples}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & \multicolumn{5}{c}{Multiplier} & Increase for & \multicolumn{3}{c}{Sample size for $\kappa_{0}$} \\
+\cmidrule(lr){2-6} \cmidrule(lr){8-10}
+$r$:1 & $\kappa_{\rm F}$ & $\kappa_{\rm R}$ & $\kappa_{\rm LR}$ & $\kappa_{0}$ & $\kappa_{\rm S}$ & $\kappa_{0}$ (\%) & Treatment & Control & Total \\
+\midrule
+\multicolumn{10}{l}{Phase 2 oncology} \\
+1:1 & 1 & 1 & 1 & 1 & 1 & 0 & 83 & 83 & 166 \\
+2:1 & 1.008 & 1.055 & 1.102 & 1.125 & 1.200 & 12.5 & 124 & 62 & 186 \\
+3:1 & 1.126 & 1.208 & 1.293 & 1.333 & 1.471 & 33.3 & 168 & 56 & 224 \\
+4:1 & 1.272 & 1.387 & 1.505 & 1.563 & 1.760 & 56.3 & 208 & 52 & 260 \\
+\midrule
+\multicolumn{10}{l}{Phase 3 oncology} \\
+1:1 & 1 & 1 & 1 & 1 & 1 & 0 & 384 & 384 & 768 \\
+2:1 & 1.041 & 1.077 & 1.109 & 1.125 & 1.175 & 12.5 & 576 & 288 & 864 \\
+3:1 & 1.184 & 1.248 & 1.304 & 1.333 & 1.424 & 33.3 & 768 & 256 & 1,024 \\
+4:1 & 1.353 & 1.443 & 1.522 & 1.563 & 1.692 & 56.3 & 960 & 240 & 1,200 \\
+\midrule
+\multicolumn{10}{l}{Cardiovascular} \\
+1:1 & 1 & 1 & 1 & 1 & 1 & 0 & 1,692 & 1,692 & 3,384 \\
+2:1 & 1.076 & 1.090 & 1.115 & 1.125 & 1.161 & 12.5 & 2,538 & 1,269 & 3,807 \\
+3:1 & 1.247 & 1.272 & 1.315 & 1.333 & 1.398 & 33.3 & 3,384 & 1,128 & 4,512 \\
+4:1 & 1.441 & 1.476 & 1.537 & 1.563 & 1.654 & 56.3 & 4,232 & 1,058 & 5,290 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\textwidth}{\footnotesize HR, hazard ratio; $f$, follow-up time after the end of accrual (months); $d$, annual dropout probability; $\omega_{1}$, accrual rate of the 1:1 trial (patients per month); $\tau_{1}$, duration of the 1:1 trial (months) with the Schoenfeld formula. Phase 2 oncology: ${\rm HR} = 0.6$, control median 9 months, $f = 6$, $d = 0.05$, $\omega_{1} = 25$, $\alpha = 0.1$, $1 - \beta = 0.8$, $\tau_{1} = 12.6$. Phase 3 oncology: ${\rm HR} = 0.7$, control median 18 months, $f = 12$, $d = 0.1$, $\omega_{1} = 50$, $\alpha = 0.025$, $1 - \beta = 0.9$, $\tau_{1} = 27.3$. Cardiovascular: ${\rm HR} = 0.8$, control median 60 months, $f = 20$, $d = 0.15$, $\omega_{1} = 100$, $\alpha = 0.025$, $1 - \beta = 0.9$, $\tau_{1} = 53.8$. The sample size of the control group is rounded up, and that of the treatment group is $r$ times this number.}
+\end{table}

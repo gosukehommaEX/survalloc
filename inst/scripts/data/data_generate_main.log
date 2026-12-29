@@ -1,0 +1,22 @@
+data_generate_main.R log -- 2026-12-29 16:37:15
+survalloc 0.1.0 loaded from C:/Users/i_lik/AppData/Local/R/win-library/4.6/survalloc
+git commit 09ff655; modified tracked files: M inst/scripts/README.md; M inst/scripts/data_generate_main.R; M inst/scripts/table_and_figure_manuscript.R; M inst/sup_info/data_generate_supplement.R; M inst/sup_info/table_and_figure_supplement.R
+Figure 1                                          5.8 sec
+Saved inst/scripts/data/fig1_data.rds
+Figure 2                                          0.0 sec
+Saved inst/scripts/data/fig2_data.rds
+Simulation with 15 cores, 400000 trials per condition
+Simulation: phase2 alternative                   64.2 sec
+Simulation: phase3 alternative                  324.4 sec
+Simulation: cv alternative                     1548.6 sec
+Simulation: phase2 null                          65.2 sec
+Simulation: phase3 null                         322.0 sec
+Simulation: cv null                            1468.6 sec
+Saved inst/scripts/data/sim_data.rds
+Figure 4                                          0.6 sec
+Saved inst/scripts/data/fig4_data.rds
+Table 1                                           0.1 sec
+Saved inst/scripts/data/tab1_data.rds
+Table 3                                           0.0 sec
+Saved inst/scripts/data/tab3_data.rds
+All requested data written to 'inst/scripts/data/'.

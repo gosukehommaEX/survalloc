@@ -1,0 +1,35 @@
+data_generate_supplement.R log -- 2026-12-29 17:41:19
+survalloc 0.1.0 loaded from C:/Users/i_lik/AppData/Local/R/win-library/4.6/survalloc
+git commit 09ff655; modified tracked files: M inst/scripts/README.md; M inst/scripts/data_generate_main.R; M inst/scripts/table_and_figure_manuscript.R; M inst/sup_info/data_generate_supplement.R; M inst/sup_info/table_and_figure_supplement.R
+Figure S1                                         0.1 sec
+Saved inst/sup_info/data/figS1_data.rds
+Simulation with 15 cores, 400000 trials per condition
+Simulation: phase2, alternative                  67.1 sec
+Simulation: phase3, alternative                 303.8 sec
+Simulation: cv, alternative                    1479.5 sec
+Simulation: phase2, null                         61.4 sec
+Simulation: phase3, null                        313.8 sec
+Simulation: cv, null                           1393.6 sec
+Saved inst/sup_info/data/events_data.rds
+Simulation with 15 cores, 400000 trials per condition
+Simulation: 3, 0.6                              248.0 sec
+Simulation: 12, 0.6                             158.1 sec
+Simulation: 36, 0.6                              96.7 sec
+Simulation: 72, 0.6                              73.6 sec
+Simulation: 3, 0.7                              386.1 sec
+Simulation: 12, 0.7                             267.6 sec
+Simulation: 36, 0.7                             181.5 sec
+Simulation: 72, 0.7                             148.4 sec
+Saved inst/sup_info/data/maturity_data.rds
+Simulation with 15 cores, 400000 trials per condition
+Simulation: 0.7, 0                              455.2 sec
+Simulation: 1.5, 0                              503.7 sec
+Simulation: 1, 0                                291.4 sec
+Simulation: 1, 3                                299.9 sec
+Simulation: 1, 6                                279.1 sec
+Saved inst/sup_info/data/model_data.rds
+Table S3                                          2.7 sec
+Saved inst/sup_info/data/pattern_data.rds
+Table S4                                          0.1 sec
+Saved inst/sup_info/data/interim_data.rds
+All requested data written to 'inst/sup_info/data/'.
