@@ -1,0 +1,37 @@
+Package: survalloc
+Type: Package
+Title: Accrual Multipliers for Unequal Allocation in Survival Trials
+Version: 0.1.0
+Authors@R: c(
+    person(
+      given   = "Gosuke",
+      family  = "Homma",
+      role    = c("aut", "cre"),
+      email   = "my.name.is.gosuke@gmail.com",
+      comment = c(ORCID = "0000-0002-6854-5627")
+    ),
+    person(
+      given   = "Sho",
+      family  = "Komukai",
+      role    = "aut"
+    )
+  )
+Description: Computes the multiplier of the accrual rate with which a survival
+    trial with r:1 allocation keeps the duration and the power of the
+    corresponding trial with 1:1 allocation.
+License: GPL (>= 2)
+URL: https://github.com/gosukehommaEX/survalloc
+BugReports: https://github.com/gosukehommaEX/survalloc/issues
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.1.0)
+Imports:
+    stats
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.1.5)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.0.0

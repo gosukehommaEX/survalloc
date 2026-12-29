@@ -1,0 +1,7 @@
+url: https://gosukehommaEX.github.io/survalloc/
+template:
+  bootstrap: 5
+reference:
+  - title: Main functions
+    contents:
+      - template_example
