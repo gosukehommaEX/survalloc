@@ -21,7 +21,8 @@ verdict_row <- function(item, expected, computed, tolerance, info = FALSE) {
 }
 
 # Replace FAIL by EXPLAINED for the registered items, write the rows and print
-# the summary. A missing value is always a FAIL.
+# the summary. A missing value is always a FAIL. The script stops with an error
+# if any FAIL is left.
 write_verdicts <- function(rows, script, out_file) {
   rows$verdict[is.na(rows$verdict)] <- "FAIL"
   registry <- read.csv("inst/validation/explained.csv",
@@ -46,5 +47,9 @@ write_verdicts <- function(rows, script, out_file) {
   shown <- rows[rows$verdict %in% c("EXPLAINED", "FAIL"), ]
   if (nrow(shown) > 0) print(utils::head(shown[1:6], 20), row.names = FALSE)
   cat("Written: ", out_file, "\n", sep = "")
+  if (count[["FAIL"]] > 0) {
+    stop(script, ": ", count[["FAIL"]], " FAIL (see ", out_file, ")",
+         call. = FALSE)
+  }
   invisible(rows)
 }

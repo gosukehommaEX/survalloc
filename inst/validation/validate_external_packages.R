@@ -4,6 +4,7 @@
 # Compares survalloc with the CRAN packages rpact and lrstat, which are not
 # needed for survalloc itself:
 #   install.packages(c("rpact", "lrstat"))
+# The arguments are those of rpact 5.0.0 and lrstat 0.3.4.
 #
 # rpact   (a) required numbers of events of the formulas of Schoenfeld and
 #             Freedman;
@@ -18,9 +19,9 @@
 #         (d) power of the Schoenfeld formula for the r:1 trial whose accrual
 #             rate is multiplied by kappa_S and whose duration is that of the
 #             1:1 trial, which is the target power;
-#         (e) simulated power of the event-driven log-rank test against
-#             sim_logrank(), 20,000 trials each. The tolerance is 4 standard
-#             errors of the difference.
+#         (e) simulated power of the event-driven log-rank test against the
+#             C++ code of sim_logrank(), 50,000 trials each. The tolerance is 4
+#             standard errors of the difference.
 #
 # Run from the package root after devtools::load_all(). About 1 minute.
 # Output: inst/validation/results/validate_external_packages.csv
@@ -36,7 +37,7 @@ for (package in c("rpact", "lrstat")) {
 cat("rpact", format(packageVersion("rpact")), "and lrstat",
     format(packageVersion("lrstat")), "\n")
 
-N_SIM <- 20000
+N_SIM <- 50000
 SEED  <- 20260101
 RATIO <- c(1, 2, 3, 4)
 
@@ -55,6 +56,8 @@ examples <- list(
 
 # First of several possible names of a field of a result
 field <- function(x, names) {
+  # Evaluated here so that an error of the external package is reported as such
+  force(x)
   for (name in names) {
     value <- tryCatch(x[[name]], error = function(e) NULL)
     if (length(value) == 1 && !is.na(value)) return(as.numeric(value))
@@ -172,9 +175,8 @@ part_simulation <- do.call(rbind, lapply(1:2, function(j) {
       kMax = 1, criticalValues = qnorm(1 - x$alpha), allocation1 = r,
       allocation2 = 1, accrualTime = 0, accrualIntensity = kappa * x$omega_k,
       lambda1 = x$HR * x$hazard_c, lambda2 = x$hazard_c, gamma1 = gamma,
-      gamma2 = gamma, accrualDuration = a_K, followupTime = x$f,
-      plannedEvents = target, maxNumberOfIterations = N_SIM,
-      seed = SEED)$overview, "overallReject"))
+      gamma2 = gamma, n = size, followupTime = x$f, plannedEvents = target,
+      maxNumberOfIterations = N_SIM, seed = SEED)$overview, "overallReject"))
     verdict_row(paste0(name, ", lrstat simulation, r = ", r, ", ", target,
                        " events, power"),
                 theirs, ours, 4 * sqrt(2 * ours * (1 - ours) / N_SIM))
