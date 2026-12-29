@@ -18,7 +18,14 @@ Authors@R: c(
   )
 Description: Computes the multiplier of the accrual rate with which a survival
     trial with r:1 allocation keeps the duration and the power of the
-    corresponding trial with 1:1 allocation.
+    corresponding trial with 1:1 allocation, for the event formulas of
+    Schoenfeld (1981) <doi:10.1093/biomet/68.1.316>, Freedman (1982)
+    <doi:10.1002/sim.4780010204> and Rubinstein et al. (1981)
+    <doi:10.1016/0021-9681(81)90007-2>. Also computes the duration relative to
+    the 1:1 trial, the largest allocation ratio for a given multiplier, the
+    multiplier when the faster accrual starts late, the times of interim
+    analyses and the arm sizes and cost, and simulates the power and the type I
+    error rate of the log-rank test.
 License: GPL (>= 2)
 URL: https://github.com/gosukehommaEX/survalloc
 BugReports: https://github.com/gosukehommaEX/survalloc/issues
@@ -26,11 +33,16 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends:
     R (>= 4.1.0)
+LinkingTo:
+    Rcpp
 Imports:
+    graphics,
+    Rcpp,
     stats
 Suggests:
     knitr,
     rmarkdown,
+    survival,
     testthat (>= 3.1.5)
 VignetteBuilder: knitr
 Config/testthat/edition: 3

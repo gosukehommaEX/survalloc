@@ -8,3 +8,6 @@
 .httr-oauth
 .DS_Store
 .quarto
+src/*.o
+src/*.so
+src/*.dll

@@ -8,19 +8,121 @@ vignette: >
 ---
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6,
+                      fig.height = 4.5)
+pct <- function(x, digits = 1) formatC(100 * x, format = "f", digits = digits)
+num <- function(x, digits = 2) formatC(x, format = "f", digits = digits)
 ```
 
 ```{r setup}
 library(survalloc)
 ```
 
-This vignette contains only the example function of the template.
+A trial with r:1 allocation (treatment to control) needs more events and more
+patients than a trial with 1:1 allocation and the same power. It is shorter only
+if patients enter sufficiently faster. This vignette shows how much faster the
+accrual has to be, for a phase 3 trial with a hazard ratio of 0.7, a control
+median of 18 months, 50 patients per month with 1:1 allocation, a follow-up of
+12 months after the end of accrual, an annual dropout probability of 10%, a
+one-sided significance level of 0.025 and a power of 90%.
+
+## Accrual multipliers
 
 ```{r}
-ci <- template_example(c(1.2, 0.8, 1.5, 1.1))
-ci
+m <- accrual_multiplier(HR = 0.7, hazard_c = log(2) / 18, omega_k = 50, f = 12,
+                        d = 0.1, r = c(2, 3))
+m
 ```
 
-The numbers in the text are written with inline R code, never by hand: the
-lower limit is `r round(ci[1], 3)` and the upper limit is `r round(ci[2], 3)`.
+```{r, include = FALSE}
+two <- m$result[m$result$r == 2, ]
+```
+
+The 1:1 trial takes `r num(m$reference$tau, 1)` months. With 2:1 allocation, the
+accrual has to be `r pct(two$kappa_S - 1)`% faster to keep this duration when the
+number of events comes from the formula of Schoenfeld, and
+`r pct(two$kappa_F - 1)`% faster with the formula of Freedman. The formulas
+differ because they approximate the power of the log-rank test in different ways.
+The multiplier `(1 + r)^2 / (4r)`, here `r num(two$kappa_0, 3)`, lies between
+them and depends on the allocation ratio only. The product of the multipliers of
+Rubinstein et al. and Schoenfeld is always the square of it.
+
+```{r}
+plot(m)
+```
+
+## Power of the log-rank test
+
+The simulation shows which multiplier keeps the power of the log-rank test. The
+number of simulated trials is small here to keep the vignette fast.
+
+```{r}
+s <- sim_logrank(HR = 0.7, hazard_c = log(2) / 18, omega_k = 50, f = 12,
+                 d = 0.1, r = 2, n_sim = 5000, seed = 1)
+s
+```
+
+With `HR_true = 1` the function gives the type I error rate. With
+`analysis = "events"` the trial is analyzed at the target number of events, and
+with `effect_delay` the treatment effect starts after a delay.
+
+## Trial duration
+
+```{r}
+d <- duration_ratio(HR = 0.7, hazard_c = log(2) / 18, omega_k = 50, f = 12,
+                    d = 0.1, r = c(2, 3), kappa = c(1, 1.25, 1.5))
+d
+```
+
+Without faster accrual, the 2:1 trial is `r pct(d$result$ratio[1] - 1)`% longer
+than the 1:1 trial.
+
+```{r}
+plot(d)
+```
+
+## Largest allocation ratio
+
+If the accrual can be 25% faster, the allocation ratio has a limit.
+
+```{r}
+x <- max_ratio(kappa = 1.25, HR = 0.7)
+x
+```
+
+Under the formula of Schoenfeld, an allocation ratio up to
+`r num(floor(100 * x$r_guaranteed) / 100)` never makes the trial longer, and a
+ratio above `r num(floor(100 * x$r_0) / 100)` always does.
+
+## Late start of the faster accrual
+
+The effect of the allocation on the accrual may appear only after some months. The
+later accrual then has to be faster.
+
+```{r}
+l <- accrual_delay(HR = 0.7, hazard_c = log(2) / 18, omega_k = 50, f = 12,
+                   d = 0.1, r = 2, delay = c(0, 3, 6))
+l
+```
+
+With a delay of 6 months, the multiplier from `(1 + r)^2 / (4r)` rises from
+`r num(l$result$kappa_0[1], 3)` to `r num(l$result$kappa_0[3], 3)`.
+
+## Interim analyses and cost
+
+Half of the events are expected at almost the same calendar time with both
+allocations.
+
+```{r}
+i <- interim_time(HR = 0.7, hazard_c = log(2) / 18, omega_k = 50, f = 12,
+                  d = 0.1, r = 2)
+i
+```
+
+The treatment arm of the 2:1 trial is larger and the control arm smaller than in
+the 1:1 trial. The following cost per patient is higher in the control arm, for
+example because of an expensive comparator.
+
+```{r}
+arm_cost(r = c(1.25, 2, 3), cost_t = 1, cost_c = 1.5, N = 768)
+```

@@ -2,6 +2,24 @@ url: https://gosukehommaEX.github.io/survalloc/
 template:
   bootstrap: 5
 reference:
-  - title: Main functions
+  - title: Accrual multipliers
     contents:
-      - template_example
+      - accrual_multiplier
+      - duration_ratio
+      - max_ratio
+      - accrual_delay
+  - title: Interim analyses and cost
+    contents:
+      - interim_time
+      - arm_cost
+  - title: Simulation of the log-rank test
+    contents:
+      - sim_logrank
+  - title: Design and event probability
+    contents:
+      - design_surv
+      - prob_event
+  - title: Methods
+    contents:
+      - starts_with("print")
+      - starts_with("plot")
