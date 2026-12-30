@@ -1,0 +1,208 @@
+==================================================================
+ Number check: manuscript versus ledger
+ 2026-12-30 10:31:06 JST
+==================================================================
+
+[1] Ledgers
+  inst/scripts/results/manuscript_numbers.csv (58 numbers, 2026-12-30 01:48:14)
+  PASS  the ledger is newer than its .rds files and its rendering script
+  inst/sup_info/results/supplement_numbers.csv (19 numbers, 2026-12-30 04:20:11)
+  PASS  the ledger is newer than its .rds files and its rendering script
+
+[2] Manuscript files and locations (52 rows in inst/scripts/number_locations.csv)
+  found     ../../Manuscript/Main_body/main.tex
+  found     ../../Manuscript/Supp_info/supporting_information.tex
+
+[3] Numbers at the registered locations
+   key                           location                       in_text recomputed expected status
+   increase_kappa0_r2            main.tex:123                   12.5    12.5       12.5     PASS  
+   increase_kappa0_r3            main.tex:123                   33      33.33333   33       PASS  
+   increase_kappa0_r4            main.tex:123                   56      56.25      56       PASS  
+   -                             main.tex:51                    1                           SKIP  
+   -                             main.tex:51                    12                          SKIP  
+   kappaLR_C_max                 main.tex:141                   0.07    0.06976288 0.07     PASS  
+   shorter_50_r2_min             main.tex:191                   9       8.654434   9        PASS  
+   shorter_50_r2_max             main.tex:191                   13      13.42161   13       PASS  
+   kappaLR_relative_max          main.tex:193                   0.2     0.2073958  0.2      PASS  
+   literature_kappaR_1           main.tex:193                   11      10.78905   11       PASS  
+   literature_kappaR_2           main.tex:193                   1       1.028261   1        PASS  
+   increase_kappa0_r2            main.tex:193                   12.5    12.5       12.5     PASS  
+   power_diff_max_kappa_0        main.tex:198                   1.1     1.07475    1.1      PASS  
+   power_diff_min_kappa_S        main.tex:198                   1.1     1.09       1.1      PASS  
+   power_diff_max_kappa_S        main.tex:198                   4.4     4.376      4.4      PASS  
+   power_loss_max_kappa_R        main.tex:198                   2.4     2.37325    2.4      PASS  
+   power_loss_max_kappa_F        main.tex:198                   5.0     4.9715     5.0      PASS  
+   type1_phase2_max              main.tex:200                   10.74   10.74      10.74    PASS  
+   type1_phase3_max              main.tex:200                   2.76    2.764      2.76     PASS  
+   type1_cv_max                  main.tex:200                   2.65    2.65275    2.65     PASS  
+   adjusted_diff_max_kappa_0     main.tex:202                   0.4     0.361      0.4      PASS  
+   adjusted_diff_min_kappa_S     main.tex:202                   0.9     0.8765     0.9      PASS  
+   adjusted_diff_max_kappa_S     main.tex:202                   3.6     3.565      3.6      PASS  
+   adjusted_loss_max_kappa_R     main.tex:202                   3.6     3.62275    3.6      PASS  
+   adjusted_loss_max_kappa_F     main.tex:202                   6.5     6.537      6.5      PASS  
+   sensitivity_adjusted_max      main.tex:207                   0.4     0.3895     0.4      PASS  
+   late_effect_diff_adjusted_min main.tex:207                   -0.8    -0.78675   -0.8     PASS  
+   late_effect_diff_adjusted_max main.tex:207                   0.2     0.175      0.2      PASS  
+   interim_delay_max             main.tex:209                   0.15    0.1476216  0.15     PASS  
+   -                             main.tex:214                   1.125                       SKIP  
+   -                             main.tex:186                   4.6                         SKIP  
+   delay6_r2_phase3              main.tex:214                   1.23    1.227676   1.23     PASS  
+   delay6_r2_phase2              main.tex:214                   2.8     2.829699   2.8      PASS  
+   tau1_phase3                   main.tex:221                   27.3    27.33073   27.3     PASS  
+   phase3_N_r1                   main.tex:221                   768     768        768      PASS  
+   phase3_rate_r2                main.tex:221                   56      56.25      56       PASS  
+   phase3_N_r2                   main.tex:221                   864     864        864      PASS  
+   phase3_nt_r2                  main.tex:221                   576     576        576      PASS  
+   phase3_nc_r2                  main.tex:221                   288     288        288      PASS  
+   phase3_n_r1                   main.tex:221                   384     384        384      PASS  
+   phase3_n_r1                   main.tex:221                   384     384        384      PASS  
+   phase3_events_r2              main.tex:221                   357     356.565    357      PASS  
+   phase3_events_r1              main.tex:221                   331     331.0086   331      PASS  
+   -                             main.tex:221                   1.125                       SKIP  
+   phase3_rate_r2_delay6         main.tex:221                   61      61.38379   61       PASS  
+   max_ratio_r0_10               main.tex:223                   1.86    1.863325   1.86     PASS  
+   max_ratio_rS_10               main.tex:223                   1.60    1.595007   1.60     PASS  
+   max_ratio_r0_25               main.tex:223                   2.62    2.618034   2.62     PASS  
+   max_ratio_rS_25               main.tex:223                   2.22    2.21508    2.22     PASS  
+   type1_expansion_diff_max      supporting_information.tex:144 0.1     0.1198096  0.1      PASS  
+   -                             supporting_information.tex:171 0.03                        SKIP  
+   kappaLR_C_max                 supporting_information.tex:171 0.07    0.06976288 0.07     PASS  
+   note                       
+                              
+                              
+                              
+   not in the ledger by design
+   not in the ledger by design
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+   not in the ledger by design
+   not in the ledger by design
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+                              
+   not in the ledger by design
+                              
+                              
+                              
+                              
+                              
+                              
+   not in the ledger by design
+                              
+  PASS 46, FAIL 0, SKIP 6
+
+[4] Unregistered numbers (decimals and percentages not covered by number_locations.csv)
+   location                       number snippet                                                                      
+   main.tex:141                   0.025   a one-sided significance level of 0.025 and a power of 0.9, $|C|$ is at mo  
+   main.tex:141                   0.9    ance level of 0.025 and a power of 0.9, $|C|$ is at most 0.07 for all sur    
+   main.tex:141                   0.1    or a significance level of at most 0.1 and a power of at most 0.95 (Secti    
+   main.tex:141                   0.95   at most 0.1 and a power of at most 0.95 (Section~S4 of the Supporting Info   
+   main.tex:171                   1.5    :1 randomization these factors are 1.5 and 0.75. If $c_{T}$ and $c_{C}$ d    
+   main.tex:171                   0.75   mization these factors are 1.5 and 0.75. If $c_{T}$ and $c_{C}$ denote the   
+   main.tex:191                   50      If 2:1 randomization made accrual 50\\% faster, the two oncology trials     
+   main.tex:200                   10      2 example at the nominal level of 10\\%, and 2.76\\% in the phase 3 examp   
+   main.tex:200                   2.5    ar example at the nominal level of 2.5\\%. The cause is the smaller contro   
+   main.tex:207                   0.6    3 to 72 months at hazard ratios of 0.6 and 0.7 (Figure~S2), and the survi    
+   main.tex:207                   0.7    months at hazard ratios of 0.6 and 0.7 (Figure~S2), and the survival time    
+   main.tex:209                   0.01   arly, but the change was less than 0.01 in the three examples (Table~S3).    
+   main.tex:209                   50     les (Table~S3). The times at which 50\\% and 70\\% of the events are reach   
+   main.tex:209                   70     e~S3). The times at which 50\\% and 70\\% of the events are reached were a   
+   main.tex:223                   10     the team expects accrual to become 10\\% faster. Table~\\ref{tab:max_ratio   
+   main.tex:223                   0.7    utious limit for a hazard ratio of 0.7 is $r_{\\rm S} = 1.60$, and a ratio   
+   main.tex:223                   25     long the trial. If accrual becomes 25\\% faster, the limits are $r_{0} =     
+   main.tex:238                   0.6    s of up to 4:1, hazard ratios from 0.6 to 0.8 and one-sided significance     
+   main.tex:238                   0.8     to 4:1, hazard ratios from 0.6 to 0.8 and one-sided significance levels     
+   main.tex:238                   0.025  d one-sided significance levels of 0.025 and 0.1. Finally, the type I error  
+   main.tex:238                   0.1    d significance levels of 0.025 and 0.1. Finally, the type I error rate of    
+   main.tex:252                   5.6    Claude Opus 5.6 (Anthropic) was used to assist in                            
+   main.tex:261                   0.1    ackage \\texttt{survalloc} (version 0.1.0) at \\url{https://github.com/gosu  
+   main.tex:296                   95      size-adjusted power. The bars are 95\\% confidence intervals from 400,00    
+   supporting_information.tex:16  0.9    \\renewcommand{\\topfraction}{0.9}                                           
+   supporting_information.tex:17  0.07   \\renewcommand{\\textfraction}{0.07}                                         
+   supporting_information.tex:18  0.9    \\renewcommand{\\floatpagefraction}{0.9}                                     
+   supporting_information.tex:67  2      and $\\kappa'$ changes by less than 2\\% in the three examples of the mai    
+   supporting_information.tex:67  90     e main article for delays of up to 90\\% of the accrual period.              
+   supporting_information.tex:144 0.15   ibution. For $r > 1$ and $\\alpha < 0.15$, the correction is positive. It i  
+   supporting_information.tex:171 0.025  z_{\\beta}) / (3 c)$. For $\\alpha = 0.025$ and a power of 0.9, these bounds 
+   supporting_information.tex:171 0.9    or $\\alpha = 0.025$ and a power of 0.9, these bounds are $-0.03$ and 0.07   
+   supporting_information.tex:183 0.1    s condition holds for $\\alpha \\leq 0.1$ and a power of at most 0.95. An $  
+   supporting_information.tex:183 0.95   a \\leq 0.1$ and a power of at most 0.95. An $r$:1 trial planned with $\\kap 
+   supporting_information.tex:189 0.5    vent formulas for hazard ratios of 0.5, 0.7 and 0.9 and annual dropout pr    
+   supporting_information.tex:189 0.7    formulas for hazard ratios of 0.5, 0.7 and 0.9 and annual dropout probabi    
+   supporting_information.tex:189 0.9     for hazard ratios of 0.5, 0.7 and 0.9 and annual dropout probabilities o    
+   supporting_information.tex:189 0.15   annual dropout probabilities of 0, 0.15 and 0.3. The control median was 12   
+   supporting_information.tex:189 0.3    opout probabilities of 0, 0.15 and 0.3. The control median was 12 months,    
+   supporting_information.tex:189 0.025  ormula of Schoenfeld for $\\alpha = 0.025$ and a power of 0.9, and the follo 
+   supporting_information.tex:189 0.9    or $\\alpha = 0.025$ and a power of 0.9, and the follow-up time was 12 mon   
+   supporting_information.tex:193 0.6    d 72 months, with hazard ratios of 0.6 and 0.7, and designed the 1:1 tria    
+   supporting_information.tex:193 0.7    ths, with hazard ratios of 0.6 and 0.7, and designed the 1:1 trial again     
+   supporting_information.tex:195 0.7    es with a decreasing hazard (shape 0.7) and an increasing hazard (shape 1    
+   supporting_information.tex:195 1.5    7) and an increasing hazard (shape 1.5), and for a treatment effect that     
+   supporting_information.tex:197 50     :interim} gives the times at which 50\\% and 70\\% of the events expected    
+   supporting_information.tex:197 70      gives the times at which 50\\% and 70\\% of the events expected at the en   
+   supporting_information.tex:209 0.6    example with hazard ratios (HR) of 0.6 and 0.7.}                             
+   supporting_information.tex:209 0.7    with hazard ratios (HR) of 0.6 and 0.7.}                                     
+
+[5] Ledger keys not cited in the manuscript: 34 of 77 (for information)
+
+==================================================================
+ Result: ALL CHECKS PASSED; 49 unregistered number(s) to review
+==================================================================
+
+R version 4.6.1 (2026-06-24 ucrt)
+Platform: x86_64-w64-mingw32/x64
+Running under: Windows 11 x64 (build 26300)
+
+Matrix products: default
+  LAPACK version 3.12.1
+
+locale:
+[1] LC_COLLATE=Japanese_Japan.utf8  LC_CTYPE=Japanese_Japan.utf8    LC_MONETARY=Japanese_Japan.utf8
+[4] LC_NUMERIC=C                    LC_TIME=Japanese_Japan.utf8    
+
+time zone: Asia/Tokyo
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] ggplot2_4.0.5
+
+loaded via a namespace (and not attached):
+ [1] labeling_0.4.3     RColorBrewer_1.1-3 R6_2.6.1           tidyselect_1.2.1   farver_2.1.2       magrittr_2.0.5    
+ [7] gtable_0.3.6       glue_1.8.1         tibble_3.3.1       parallel_4.6.1     pkgconfig_2.0.3    generics_0.1.4    
+[13] dplyr_1.2.1        lifecycle_1.0.5    cli_3.6.6          S7_1.0.0           scales_1.4.0       grid_4.6.1        
+[19] vctrs_0.7.3        withr_3.0.2        compiler_4.6.1     rstudioapi_0.18.0  tools_4.6.1        pillar_1.11.1     
+[25] Rcpp_1.1.1-1.1     survalloc_0.1.0    rlang_1.3.0       
