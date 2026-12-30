@@ -42,7 +42,7 @@ devtools::install(upgrade = FALSE)
 # restart R (Session > Restart R)
 source("inst/scripts/data_generate_main.R")           # about 16 h / cores
 source("inst/scripts/table_and_figure_manuscript.R")  # less than 1 minute
-source("inst/sup_info/data_generate_supplement.R")    # about 40 h / cores
+source("inst/sup_info/data_generate_supplement.R")    # about 45 h / cores
 source("inst/sup_info/table_and_figure_supplement.R") # less than 1 minute
 source("inst/scripts/copy_results.R")
 source("inst/scripts/number_check.R")
@@ -58,9 +58,9 @@ Each simulated setting is divided into 40 blocks of 10,000 trials. Block b of
 setting k uses `sim_logrank(seed = 20260101 + 1000 * k + b)`, and each row of a
 block (1:1 trial and each combination of ratio and multiplier) has its own
 stream of the 64-bit Mersenne Twister. The settings are k = 1 to 6 (main
-article), 21 to 26 (event-driven analysis), 41 to 56 (follow-up time) and 61 to
-68 (Weibull survival times and delayed effect). The random numbers of R are not
-used.
+article), 21 to 26 (event-driven analysis), 41 to 56 (follow-up time), 61 to 68
+(Weibull survival times and delayed effect) and 81 to 86 (3:2 randomization).
+The random numbers of R are not used.
 
 ## Size-adjusted power
 
@@ -89,11 +89,12 @@ folder and those of the Supporting Information are in `../sup_info/`.
 | Table 1 | `table_and_figure_manuscript.R` | `data/tab1_data.rds` |
 | Table 2 | `table_and_figure_manuscript.R` | `data/sim_data.rds` |
 | Table 3 | `table_and_figure_manuscript.R` | `data/tab3_data.rds` |
-| Numbers in the text | `table_and_figure_manuscript.R` (`add_num()`, `add_diff()`) | `results/manuscript_numbers.csv` |
+| Numbers in the text | `table_and_figure_manuscript.R` (`add_num()`, `shown()`) | `results/manuscript_numbers.csv` |
 | Figure S1 | `table_and_figure_supplement.R` | `data/figS1_data.rds` |
 | Figure S2 | `table_and_figure_supplement.R` | `data/maturity_data.rds` |
 | Table S1 | `table_and_figure_supplement.R` | `data/events_data.rds` |
 | Table S2 | `table_and_figure_supplement.R` | `data/model_data.rds` |
 | Table S3 | `table_and_figure_supplement.R` | `data/pattern_data.rds` |
 | Table S4 | `table_and_figure_supplement.R` | `data/interim_data.rds` |
+| Table S5 | `table_and_figure_supplement.R` | `data/ratio32_data.rds` |
 | Numbers in the Supporting Information | `table_and_figure_supplement.R` (`add_num()`) | `results/supplement_numbers.csv` |

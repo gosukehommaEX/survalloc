@@ -92,7 +92,8 @@ density_at <- function(statistic, value, width = 0.05) {
 # critical value of each trial design is the upper alpha quantile of the
 # log-rank statistics simulated under the null hypothesis for this design.
 #   cases     data frame with the column hypothesis
-#   argument  function that returns the arguments of sim_logrank() for row k
+#   argument  function that returns the arguments of sim_logrank() for row k;
+#             the randomization ratios are SETTINGS$R unless it returns r
 #   null_row  for each row, the row with the same design under the null
 #             hypothesis (the row itself for a null case)
 #   first     the settings are numbered from first + 1, so that every setting
@@ -118,10 +119,10 @@ simulate_cases <- function(cases, argument, null_row, first = 0) {
     label <- paste(vapply(cases[k, , drop = FALSE], as.character, ""),
                    collapse = ", ")
     x <- argument(k)
+    if (is.null(x[["r"]])) x$r <- SETTINGS$R
     sim <- run_step(paste("Simulation:", label), {
-      run_simulation(workers, c(x, list(r = SETTINGS$R)), setting = first + k,
-                     n_sim = n_sim, n_block = SETTINGS$N_BLOCK,
-                     seed = SETTINGS$SEED)
+      run_simulation(workers, x, setting = first + k, n_sim = n_sim,
+                     n_block = SETTINGS$N_BLOCK, seed = SETTINGS$SEED)
     })
     out <- sim$result
     if (is_null[k]) {

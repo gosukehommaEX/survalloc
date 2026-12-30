@@ -188,7 +188,8 @@ figure1 <- function(data) {
                                                          "kappa_S")])) +
     scale_linetype_manual(values = c("solid", "dashed")) +
     scale_x_continuous(breaks = c(1, 1.5, 2)) +
-    labs(x = expression("Accrual rate multiplier " * kappa),
+    labs(x = expression("Factor " * kappa *
+                          " by which the accrual rate is multiplied"),
          y = "Duration relative to the 1:1 trial",
          colour = "Event formula", linetype = "Event formula") +
     theme_paper()
@@ -496,16 +497,13 @@ add_num <- function(key, value, digits, description, source) {
                                stringsAsFactors = FALSE)
 }
 
-# A difference that the text states between two values shown in a table is
-# computed from the values as the table displays them (formatted with the
-# decimals of the table by sprintf(), as fmt() does), so that the reader
-# obtains it from the table and the text needs no remark on rounding.
-#   a, b          unrounded values shown in the table
-#   digits_table  number of decimals in the table
-add_diff <- function(key, a, b, digits_table, digits, description, source) {
-  shown <- function(x) as.numeric(sprintf(paste0("%.", digits_table, "f"), x))
-  add_num(key, shown(a) - shown(b), digits, description, source)
-}
+# A difference or ratio that the text states between two values shown in a
+# table is computed from the values as the table displays them (formatted by
+# fmt() with the decimals of the table), so that the reader obtains it from
+# the table and the text needs no remark on rounding.
+#   x       unrounded values shown in the table
+#   digits  number of decimals in the table
+shown <- function(x, digits) as.numeric(fmt(x, digits))
 
 # Increase in the accrual rate for kappa_0, the main result
 for (r in SET$R) {
@@ -514,15 +512,18 @@ for (r in SET$R) {
           sprintf("Increase in the accrual rate for kappa_0, r = %d (%%)", r),
           "tab1_data$size")
 }
-# Smallest and largest difference in power from the 1:1 trial over the examples
-# and the ratios, for each multiplier (percentage points), and the largest loss
-# as a positive number; key "power" with the critical value z_alpha, key
-# "adjusted" for the size-adjusted power
+# Smallest and largest difference in power from the 1:1 trial in Table 2 over
+# the examples and the ratios, for each multiplier (percentage points), and the
+# largest loss as a positive number; key "power" with the critical value
+# z_alpha, key "adjusted" for the size-adjusted power
+one <- sim[sim$hypothesis == "alternative" & sim$method == "1:1", ]
 for (key in c("power", "adjusted")) {
-  column <- if (key == "power") "difference" else "difference_adjusted"
+  column <- if (key == "power") "reject" else "adjusted"
   name   <- if (key == "power") "power" else "size-adjusted power"
   for (m in METHODS_SIM) {
-    x <- 100 * sim_alt[[column]][sim_alt$method == m]
+    y <- sim_alt[sim_alt$method == m, ]
+    x <- shown(100 * y[[column]], 1) -
+      shown(100 * one[[column]][match(y$example, one$example)], 1)
     add_num(paste0(key, "_diff_min_", m), min(x), 1,
             paste0("Smallest difference in ", name, ", ", m),
             "sim_data$result, alternative")
@@ -534,10 +535,20 @@ for (key in c("power", "adjusted")) {
             "sim_data$result, alternative")
   }
 }
-# Largest relative difference between kappa_LR and kappa_0 in Table 1 (%)
+# Largest standard error of a difference in size-adjusted power between the
+# trial with kappa_0 and the 1:1 trial, rounded up (percentage points)
+add_num("adjusted_se_max_kappa_0",
+        ceiling(1e4 * max(sim_alt$se_difference_adjusted[
+          sim_alt$method == "kappa_0"])) / 100, 2,
+        "Largest standard error of a difference in size-adjusted power, kappa_0",
+        "sim_data$result, alternative")
+# Bound of the relative difference between kappa_LR and kappa_0 in Table 1 (%),
+# rounded up
 x <- tab1_data$multiplier
-add_num("kappaLR_relative_max", 100 * max(abs(x$kappa_LR / x$kappa_0 - 1)), 1,
-        "Largest difference of kappa_LR from kappa_0 (%)",
+add_num("kappaLR_relative_bound",
+        ceiling(1000 * max(abs(shown(x$kappa_LR, 3) / shown(x$kappa_0, 3) -
+                                 1))) / 10, 1,
+        "Bound of the difference of kappa_LR from kappa_0 (%), rounded up",
         "tab1_data$multiplier")
 # Upper bound of the absolute correction of kappa_LR for alpha = 0.025 and a
 # power of 0.9
@@ -551,10 +562,12 @@ for (i in 1:2) {
           sprintf("Increase for kappa_R, 2:1, example %d of the literature (%%)",
                   i), "tab1_data$literature")
 }
-# Expansion of the type I error rate for kappa_0 against the simulation
+# Expansion of the type I error rate for kappa_0 against the simulated values
+# in Table 2
 x <- merge(x[x$r > 1, c("example", "r", "type1")],
            sim[sim$hypothesis == "null" & sim$method == "kappa_0", ])
-add_num("type1_expansion_diff_max", 100 * max(abs(x$type1 - x$reject)), 1,
+add_num("type1_expansion_diff_max",
+        max(abs(100 * x$type1 - shown(100 * x$reject, 2))), 2,
         paste("Largest difference of the type I error rate between the",
               "expansion and the simulation, kappa_0 (percentage points)"),
         "tab1_data$multiplier, sim_data$result")

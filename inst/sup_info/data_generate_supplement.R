@@ -21,6 +21,7 @@
 #   events                  : about 15 hours divided by the number of cores
 #   maturity, model         : about 13 hours each, divided by the number of
 #                             cores
+#   ratio32                 : about 5 hours divided by the number of cores
 #
 # Outputs (relative to the package root)
 #   inst/sup_info/data/figS1_data.rds    Figure S1 (multipliers over the hazard
@@ -31,6 +32,7 @@
 #                                        delayed treatment effect)
 #   inst/sup_info/data/pattern_data.rds  Table S3 (accrual pattern)
 #   inst/sup_info/data/interim_data.rds  Table S4 (times of interim analyses)
+#   inst/sup_info/data/ratio32_data.rds  Table S5 (3:2 randomization)
 #   inst/sup_info/data/csv/*.csv         Data frames of the .rds files as CSV
 #   inst/sup_info/data/data_generate_supplement.log
 #   inst/sup_info/data/sessionInfo_data_generate_supplement.txt
@@ -49,14 +51,16 @@ if (!requireNamespace("survalloc", quietly = TRUE)) {
 # Parts of the computation to run. RUN can also be assigned before this
 # file is sourced to rerun only some parts, e.g.
 #   RUN <- c(pattern = TRUE, interim = TRUE)
-PARTS <- c("figS1", "events", "maturity", "model", "pattern", "interim")
+PARTS <- c("figS1", "events", "maturity", "model", "pattern", "interim",
+           "ratio32")
 if (!exists("RUN", inherits = FALSE)) {
   RUN <- c(figS1    = TRUE,   # Figure S1
            events   = TRUE,   # Table S1
            maturity = TRUE,   # Figure S2
            model    = TRUE,   # Table S2
            pattern  = TRUE,   # Table S3
-           interim  = TRUE)   # Table S4
+           interim  = TRUE,   # Table S4
+           ratio32  = TRUE)   # Table S5
 }
 if (!is.logical(RUN) || !all(names(RUN) %in% PARTS)) {
   stop("RUN must be a logical vector with names from ",
@@ -172,7 +176,8 @@ if (RUN[["figS1"]]) {
 # =============================================================================
 # Table S1: analysis at the number of events expected at the end of the trial.
 # The settings of the simulations are numbered from 21 (Table S1), 41 (Figure
-# S2) and 61 (Table S2); 1 to 6 are used by data_generate_main.R.
+# S2), 61 (Table S2) and 81 (Table S5); 1 to 6 are used by
+# data_generate_main.R.
 # =============================================================================
 if (RUN[["events"]]) {
   cases <- expand.grid(example = names(EXAMPLES),
@@ -265,6 +270,21 @@ if (RUN[["interim"]]) {
     list(result = rows)
   })
   save_data(interim, "interim_data")
+}
+
+# =============================================================================
+# Table S5: 3:2 randomization in the three examples
+# =============================================================================
+if (RUN[["ratio32"]]) {
+  cases <- expand.grid(example = names(EXAMPLES),
+                       hypothesis = c("alternative", "null"),
+                       stringsAsFactors = FALSE)
+  result <- simulate_cases(cases, function(k) {
+    x <- EXAMPLES[[cases$example[k]]]
+    c(x, list(HR_true = if (cases$hypothesis[k] == "null") 1 else x$HR,
+              r = 1.5))
+  }, null_row = c(4:6, 4:6), first = 80)
+  save_data(list(result = result), "ratio32_data")
 }
 
 # =============================================================================

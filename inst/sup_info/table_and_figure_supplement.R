@@ -22,6 +22,7 @@
 #                                                 delayed treatment effect
 #   inst/sup_info/results/tableS3_pattern.tex     Accrual pattern
 #   inst/sup_info/results/tableS4_interim.tex     Times of interim analyses
+#   inst/sup_info/results/tableS5_ratio32.tex     3:2 randomization
 #   inst/sup_info/results/supplement_numbers.csv  Ledger of cited numbers
 # =============================================================================
 
@@ -53,6 +54,7 @@ maturity_data <- read_data("maturity_data")
 model_data    <- read_data("model_data")
 pattern_data  <- read_data("pattern_data")
 interim_data  <- read_data("interim_data")
+ratio32_data  <- read_data("ratio32_data")
 SET <- events_data$settings
 
 BASE_SIZE <- 24
@@ -102,6 +104,10 @@ write_tex <- function(lines, filename) {
 fmt <- function(x, digits = 3, na = "---") {
   ifelse(is.na(x), na, sprintf(paste0("%.", digits, "f"), x + 1e-9 * sign(x)))
 }
+
+# Value as a table displays it. The differences in the text are computed from
+# these values, so that the reader obtains them from the table.
+shown <- function(x, digits) as.numeric(fmt(x, digits))
 
 # Labels shared by the figures
 example_label <- function(x) {
@@ -356,6 +362,53 @@ tabS4_lines <- c(
 write_tex(tabS4_lines, file.path(results_dir, "tableS4_interim.tex"))
 
 # =============================================================================
+# Table S5: 3:2 randomization
+# =============================================================================
+r32 <- ratio32_data$result
+tabS5_block <- function(example) {
+  alt  <- r32[r32$example == example & r32$hypothesis == "alternative", ]
+  null <- r32[r32$example == example & r32$hypothesis == "null", ]
+  c(paste0("\\multicolumn{5}{l}{", SET$LABELS[[example]], "} \\\\"),
+    vapply(c("1:1", METHODS), function(m) {
+      i <- which(alt$method == m)
+      j <- which(null$method == m)
+      paste0(row_name(m), " & ", if (m == "1:1") "1" else fmt(alt$kappa[i], 3),
+             " & ", fmt(100 * alt$reject[i], 1), " & ",
+             fmt(100 * null$reject[j], 2), " & ",
+             fmt(100 * alt$adjusted[i], 1), " \\\\")
+    }, character(1L)))
+}
+tabS5_lines <- c(
+  "\\begin{table}[p]",
+  "\\centering",
+  paste0("\\caption{Multipliers for 3:2 randomization, and simulated power, ",
+         "type I error rate and size-adjusted power (\\%) of the one-sided ",
+         "log-rank test (",
+         formatC(ratio32_data$settings$N_SIM, format = "d", big.mark = ","),
+         " simulated trials for each value).}"),
+  "\\label{tab:ratio32}",
+  "\\begin{tabular}{lrrrr}",
+  "\\toprule",
+  "Multiplier & Value & Power & Type I error rate & Size-adjusted power \\\\",
+  "\\midrule",
+  tabS5_block("phase2"),
+  "\\midrule",
+  tabS5_block("phase3"),
+  "\\midrule",
+  tabS5_block("cv"),
+  "\\bottomrule",
+  "\\end{tabular}",
+  "",
+  "\\smallskip",
+  paste0("\\parbox{\\textwidth}{\\footnotesize The assumptions of the trials ",
+         "are given in Table~1 of the main article. The 1:1 trials of Table~2 ",
+         "of the main article were simulated again with other random ",
+         "numbers.}"),
+  "\\end{table}"
+)
+write_tex(tabS5_lines, file.path(results_dir, "tableS5_ratio32.tex"))
+
+# =============================================================================
 # Ledger of the numbers cited in the Supporting Information (same columns as
 # manuscript_numbers.csv; keys must differ from those of the manuscript)
 # =============================================================================
@@ -375,11 +428,27 @@ add_num <- function(key, value, digits, description, source) {
                                stringsAsFactors = FALSE)
 }
 
+# Difference between the power (column "reject") or the size-adjusted power
+# (column "adjusted") of the rows of a multiplier and that of the 1:1 trial of
+# the same case, in percentage points, from the values displayed in the tables
+#   case  names of the columns that identify a case
+table_diff <- function(x, column, case, method = "kappa_0") {
+  id  <- do.call(paste, x[case])
+  one <- x$method == "1:1"
+  i   <- x$method == method
+  shown(100 * x[[column]][i], 1) -
+    shown(100 * x[[column]][one][match(id[i], id[one])], 1)
+}
 # Smallest and largest difference in power (_min, _max) and in size-adjusted
-# power (_adjusted_min, _adjusted_max) with kappa_0 (percentage points)
-add_range <- function(key, x, description, source) {
+# power (_adjusted_min, _adjusted_max) with kappa_0 (percentage points). The
+# results of a figure (case = NULL) are not rounded before the subtraction.
+add_range <- function(key, x, description, source, case = NULL) {
   for (suffix in c("", "_adjusted")) {
-    y    <- 100 * x[[paste0("difference", suffix)]][x$method == "kappa_0"]
+    y <- if (is.null(case)) {
+      100 * x[[paste0("difference", suffix)]][x$method == "kappa_0"]
+    } else {
+      table_diff(x, if (suffix == "") "reject" else "adjusted", case)
+    }
     name <- if (suffix == "") "power" else "size-adjusted power"
     add_num(paste0(key, suffix, "_min"), min(y), 1,
             paste0("Smallest difference in ", name, " with kappa_0, ",
@@ -390,19 +459,26 @@ add_range <- function(key, x, description, source) {
   }
 }
 add_range("events_diff", ev[ev$hypothesis == "alternative", ],
-          "event-driven analysis", "events_data$result")
+          "event-driven analysis", "events_data$result", case = "example")
 add_range("maturity_diff", mat, "follow-up times", "maturity_data$result")
 add_range("weibull_diff", mod[mod$shape != 1, ], "Weibull survival times",
-          "model_data$result")
+          "model_data$result", case = c("shape", "effect_delay"))
 add_range("late_effect_diff", mod[mod$effect_delay > 0, ],
-          "delayed treatment effect", "model_data$result")
+          "delayed treatment effect", "model_data$result",
+          case = c("shape", "effect_delay"))
+add_range("ratio32_diff", r32[r32$hypothesis == "alternative", ],
+          "3:2 randomization", "ratio32_data$result", case = "example")
+add_num("ratio32_adjusted_max",
+        max(abs(table_diff(r32[r32$hypothesis == "alternative", ], "adjusted",
+                           "example"))), 1,
+        paste("Largest absolute difference in size-adjusted power with",
+              "kappa_0, 3:2 randomization"), "ratio32_data$result")
 # Largest absolute difference in size-adjusted power with kappa_0 over the
 # analyses with proportional hazards (Table S1, Figure S2 and Table S2)
-x <- rbind(ev[c("method", "difference_adjusted")],
-           mat[c("method", "difference_adjusted")],
-           mod[mod$effect_delay == 0, c("method", "difference_adjusted")])
-x <- x$difference_adjusted[x$method == "kappa_0"]
-add_num("sensitivity_adjusted_max", 100 * max(abs(x), na.rm = TRUE), 1,
+x <- c(table_diff(ev[ev$hypothesis == "alternative", ], "adjusted", "example"),
+       100 * mat$difference_adjusted[mat$method == "kappa_0"],
+       table_diff(mod[mod$effect_delay == 0, ], "adjusted", "shape"))
+add_num("sensitivity_adjusted_max", max(abs(x)), 1,
         paste("Largest absolute difference in size-adjusted power with",
               "kappa_0, all analyses with proportional hazards"),
         "events_data, maturity_data, model_data")
