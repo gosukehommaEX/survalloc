@@ -47,6 +47,8 @@
 #' @param seed Seed of the random numbers, a whole number from 0 to 2^31 - 1.
 #'   The default \code{NULL} takes it from the random numbers of R, so that
 #'   \code{set.seed()} makes the result reproducible.
+#' @param statistic If \code{TRUE}, the log-rank statistics of all simulated
+#'   trials are returned as well. The default is \code{FALSE}.
 #'
 #' @details
 #' The sample size of each arm is rounded up or down at random so that its mean
@@ -58,6 +60,12 @@
 #' The rows are simulated with independent random numbers (64-bit Mersenne
 #' Twister), so that the standard error of a difference is the root of the sum
 #' of the two variances. The random numbers of R are not used in the simulation.
+#'
+#' With the critical value \code{qnorm(1 - alpha)}, the type I error rate of the
+#' one-sided test is slightly higher in an r:1 trial than in the 1:1 trial. To
+#' compare the power at the same type I error rate, take the critical value of
+#' each row from the statistics simulated with \code{HR_true = 1} and
+#' \code{statistic = TRUE}; see the examples.
 #'
 #' @return An object of class \code{"sim_logrank"}, a list with
 #'   \item{design}{List of the design assumptions.}
@@ -72,6 +80,9 @@
 #'     of the log-rank statistic, positive in favor of the treatment),
 #'     \code{reject} (rejection probability), \code{se} (its standard error),
 #'     \code{difference} (from the 1:1 trial) and \code{se_difference}.}
+#'   \item{statistic}{Only with \code{statistic = TRUE}: matrix of the log-rank
+#'     statistics with one row for each simulated trial and one column for each
+#'     row of \code{result}.}
 #'
 #' @references
 #' Mantel, N. (1966). Evaluation of survival data and two new rank order
@@ -86,6 +97,18 @@
 #' x
 #' plot(x)
 #'
+#' # Power with critical values that give each trial the type I error rate 0.025
+#' simulate <- function(HR_true, seed) {
+#'   sim_logrank(HR = 0.7, hazard_c = log(2) / 18, omega_k = 50, f = 12,
+#'               d = 0.1, r = 2, HR_true = HR_true, n_sim = 1000, seed = seed,
+#'               statistic = TRUE)
+#' }
+#' null <- simulate(HR_true = 1, seed = 2)
+#' alternative <- simulate(HR_true = 0.7, seed = 3)
+#' critical <- apply(null$statistic, 2, quantile, probs = 0.975)
+#' data.frame(method = alternative$result$method,
+#'            power = colMeans(sweep(alternative$statistic, 2, critical) > 0))
+#'
 #' @importFrom Rcpp sourceCpp
 #' @useDynLib survalloc, .registration = TRUE
 #' @export
@@ -95,7 +118,7 @@ sim_logrank <- function(HR, hazard_c, a_k = 0, omega_k, f, d = 0, r = 2,
                         shape = 1, time_unit = c("months", "weeks", "years"),
                         HR_true = HR, effect_delay = 0,
                         analysis = c("time", "events"), n_sim = 10000,
-                        seed = NULL) {
+                        seed = NULL, statistic = FALSE) {
   analysis <- match.arg(analysis)
   .check_number(HR_true, "HR_true", lower = 0)
   .check_number(effect_delay, "effect_delay", lower = 0, closed_lower = TRUE)
@@ -106,6 +129,9 @@ sim_logrank <- function(HR, hazard_c, a_k = 0, omega_k, f, d = 0, r = 2,
                 closed_lower = TRUE, closed_upper = TRUE)
   if (n_sim != round(n_sim) || seed != round(seed)) {
     stop("'n_sim' and 'seed' must be whole numbers.", call. = FALSE)
+  }
+  if (!isTRUE(statistic) && !isFALSE(statistic)) {
+    stop("'statistic' must be TRUE or FALSE.", call. = FALSE)
   }
 
   # Conditions: the 1:1 trial and the r:1 trials
@@ -141,7 +167,7 @@ sim_logrank <- function(HR, hazard_c, a_k = 0, omega_k, f, d = 0, r = 2,
   used <- size > 0
   N1   <- sum(size)
 
-  rows <- lapply(seq_len(nrow(cond)), function(i) {
+  sims <- lapply(seq_len(nrow(cond)), function(i) {
     ratio <- cond$r[i]
     n_t <- cond$kappa[i] * N1 * ratio / (1 + ratio)
     n_c <- cond$kappa[i] * N1 / (1 + ratio)
@@ -152,22 +178,26 @@ sim_logrank <- function(HR, hazard_c, a_k = 0, omega_k, f, d = 0, r = 2,
       gamma = design$gamma, start = a_k[used], size = size[used], a_K = a_K,
       f = f, z_crit = qnorm(1 - alpha), by_events = analysis == "events",
       target = n_t * reference$prob_t + n_c * reference$prob_c,
-      effect_delay = effect_delay
+      effect_delay = effect_delay, statistic = statistic
     )
-    data.frame(cond[i, ], N = n_t + n_c, events = out[["events"]],
-               time = out[["time"]], mean_z = out[["mean_z"]],
-               var_z = out[["var_z"]], reject = out[["reject"]])
+    list(row = data.frame(cond[i, ], N = n_t + n_c, events = out[["events"]],
+                          time = out[["time"]], mean_z = out[["mean_z"]],
+                          var_z = out[["var_z"]], reject = out[["reject"]]),
+         statistic = attr(out, "statistic"))
   })
-  result <- do.call(rbind, rows)
+  result <- do.call(rbind, lapply(sims, `[[`, "row"))
   result$se <- sqrt(result$reject * (1 - result$reject) / n_sim)
   result$difference <- result$reject - result$reject[1L]
   result$se_difference <- sqrt(result$se^2 + result$se[1L]^2)
   result[1L, c("difference", "se_difference")] <- NA_real_
   rownames(result) <- NULL
-  structure(list(design = design,
-                 setting = list(HR_true = HR_true, effect_delay = effect_delay,
-                                analysis = analysis, n_sim = n_sim, seed = seed,
-                                a_K = a_K),
-                 result = result),
-            class = "sim_logrank")
+  x <- list(design = design,
+            setting = list(HR_true = HR_true, effect_delay = effect_delay,
+                           analysis = analysis, n_sim = n_sim, seed = seed,
+                           a_K = a_K),
+            result = result)
+  if (statistic) {
+    x$statistic <- do.call(cbind, lapply(sims, `[[`, "statistic"))
+  }
+  structure(x, class = "sim_logrank")
 }

@@ -40,9 +40,9 @@ installed package. Install the package and restart R before the computation.
 ```r
 devtools::install(upgrade = FALSE)
 # restart R (Session > Restart R)
-source("inst/scripts/data_generate_main.R")           # about 3 h / cores
+source("inst/scripts/data_generate_main.R")           # about 16 h / cores
 source("inst/scripts/table_and_figure_manuscript.R")  # less than 1 minute
-source("inst/sup_info/data_generate_supplement.R")    # about 5 h / cores
+source("inst/sup_info/data_generate_supplement.R")    # about 40 h / cores
 source("inst/sup_info/table_and_figure_supplement.R") # less than 1 minute
 source("inst/scripts/copy_results.R")
 source("inst/scripts/number_check.R")
@@ -58,9 +58,21 @@ Each simulated setting is divided into 40 blocks of 10,000 trials. Block b of
 setting k uses `sim_logrank(seed = 20260101 + 1000 * k + b)`, and each row of a
 block (1:1 trial and each combination of ratio and multiplier) has its own
 stream of the 64-bit Mersenne Twister. The settings are k = 1 to 6 (main
-article), 21 to 26 (event-driven analysis), 41 to 48 (follow-up time) and 61 to
-65 (Weibull survival times and delayed effect). The random numbers of R are not
+article), 21 to 26 (event-driven analysis), 41 to 56 (follow-up time) and 61 to
+68 (Weibull survival times and delayed effect). The random numbers of R are not
 used.
+
+## Size-adjusted power
+
+Every trial design is simulated under the alternative and under the null
+hypothesis. The upper alpha quantile of the 400,000 log-rank statistics under
+the null hypothesis is the critical value of the size-adjusted power of this
+design (`simulate_cases()` in `simulation_functions.R`). The data files contain
+the power and the type I error rate with the critical value `qnorm(1 - alpha)`
+(`reject`), the critical value from the simulation (`critical`) and the
+size-adjusted power (`adjusted`). They also contain the results for the
+multiplier of the expansion (`kappa_LR`), which differs from `kappa_0` by less
+than 0.3% and is therefore not shown in the article.
 
 ## Results and their sources
 

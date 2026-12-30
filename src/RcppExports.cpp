@@ -24,8 +24,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // sim_logrank_cpp
-Rcpp::NumericVector sim_logrank_cpp(int n_sim, double seed, double n_t, double n_c, double hazard_c, double HR, double shape, double gamma, Rcpp::NumericVector start, Rcpp::NumericVector size, double a_K, double f, double z_crit, bool by_events, double target, double effect_delay);
-RcppExport SEXP _survalloc_sim_logrank_cpp(SEXP n_simSEXP, SEXP seedSEXP, SEXP n_tSEXP, SEXP n_cSEXP, SEXP hazard_cSEXP, SEXP HRSEXP, SEXP shapeSEXP, SEXP gammaSEXP, SEXP startSEXP, SEXP sizeSEXP, SEXP a_KSEXP, SEXP fSEXP, SEXP z_critSEXP, SEXP by_eventsSEXP, SEXP targetSEXP, SEXP effect_delaySEXP) {
+Rcpp::NumericVector sim_logrank_cpp(int n_sim, double seed, double n_t, double n_c, double hazard_c, double HR, double shape, double gamma, Rcpp::NumericVector start, Rcpp::NumericVector size, double a_K, double f, double z_crit, bool by_events, double target, double effect_delay, bool statistic);
+RcppExport SEXP _survalloc_sim_logrank_cpp(SEXP n_simSEXP, SEXP seedSEXP, SEXP n_tSEXP, SEXP n_cSEXP, SEXP hazard_cSEXP, SEXP HRSEXP, SEXP shapeSEXP, SEXP gammaSEXP, SEXP startSEXP, SEXP sizeSEXP, SEXP a_KSEXP, SEXP fSEXP, SEXP z_critSEXP, SEXP by_eventsSEXP, SEXP targetSEXP, SEXP effect_delaySEXP, SEXP statisticSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -45,14 +45,15 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< bool >::type by_events(by_eventsSEXP);
     Rcpp::traits::input_parameter< double >::type target(targetSEXP);
     Rcpp::traits::input_parameter< double >::type effect_delay(effect_delaySEXP);
-    rcpp_result_gen = Rcpp::wrap(sim_logrank_cpp(n_sim, seed, n_t, n_c, hazard_c, HR, shape, gamma, start, size, a_K, f, z_crit, by_events, target, effect_delay));
+    Rcpp::traits::input_parameter< bool >::type statistic(statisticSEXP);
+    rcpp_result_gen = Rcpp::wrap(sim_logrank_cpp(n_sim, seed, n_t, n_c, hazard_c, HR, shape, gamma, start, size, a_K, f, z_crit, by_events, target, effect_delay, statistic));
     return rcpp_result_gen;
 END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
     {"_survalloc_logrank_cpp", (DL_FUNC) &_survalloc_logrank_cpp, 3},
-    {"_survalloc_sim_logrank_cpp", (DL_FUNC) &_survalloc_sim_logrank_cpp, 16},
+    {"_survalloc_sim_logrank_cpp", (DL_FUNC) &_survalloc_sim_logrank_cpp, 17},
     {NULL, NULL, 0}
 };
 

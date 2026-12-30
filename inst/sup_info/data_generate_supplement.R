@@ -18,8 +18,9 @@
 #
 # Running time (rough guide; the time of each step is written to the log)
 #   figS1, pattern, interim : a few seconds in total
-#   events                  : about 3 hours divided by the number of cores
-#   maturity, model         : about 2 hours divided by the number of cores
+#   events                  : about 15 hours divided by the number of cores
+#   maturity, model         : about 13 hours each, divided by the number of
+#                             cores
 #
 # Outputs (relative to the package root)
 #   inst/sup_info/data/figS1_data.rds    Figure S1 (multipliers over the hazard
@@ -149,27 +150,6 @@ SETTINGS <- list(
   LABELS   = EXAMPLE_LABELS
 )
 
-# Simulate all rows of a data frame of cases. argument(k) gives the arguments
-# of sim_logrank() for row k. The numbers of the settings start after first,
-# so that every setting of the article has its own seeds (1 to 6 are used by
-# data_generate_main.R).
-simulate_cases <- function(cases, argument, first) {
-  log_msg("Simulation with %d cores, %d trials per condition", N_CORES,
-          SETTINGS$N_SIM)
-  workers <- start_workers(N_CORES)
-  on.exit(parallel::stopCluster(workers))
-  do.call(rbind, lapply(seq_len(nrow(cases)), function(k) {
-    label <- paste(vapply(cases[k, , drop = FALSE], as.character, ""),
-                   collapse = ", ")
-    out <- run_step(paste("Simulation:", label), {
-      run_simulation(workers, c(argument(k), list(r = SETTINGS$R)),
-                     setting = first + k, n_sim = SETTINGS$N_SIM,
-                     n_block = SETTINGS$N_BLOCK, seed = SETTINGS$SEED)
-    })
-    cbind(cases[k, , drop = FALSE], out, row.names = NULL)
-  }))
-}
-
 # =============================================================================
 # Figure S1: multipliers over the randomization ratio for several hazard ratios
 # and dropout probabilities (control median 12 months, follow-up 12 months, 50
@@ -190,7 +170,9 @@ if (RUN[["figS1"]]) {
 }
 
 # =============================================================================
-# Table S1: analysis at the number of events expected at the end of the trial
+# Table S1: analysis at the number of events expected at the end of the trial.
+# The settings of the simulations are numbered from 21 (Table S1), 41 (Figure
+# S2) and 61 (Table S2); 1 to 6 are used by data_generate_main.R.
 # =============================================================================
 if (RUN[["events"]]) {
   cases <- expand.grid(example = names(EXAMPLES),
@@ -200,7 +182,7 @@ if (RUN[["events"]]) {
     x <- EXAMPLES[[cases$example[k]]]
     c(x, list(HR_true = if (cases$hypothesis[k] == "null") 1 else x$HR,
               analysis = "events"))
-  }, first = 20)
+  }, null_row = c(4:6, 4:6), first = 20)
   save_data(list(result = result), "events_data")
 }
 
@@ -209,30 +191,36 @@ if (RUN[["events"]]) {
 # an event (phase 3 example with other hazard ratios and follow-up times)
 # =============================================================================
 if (RUN[["maturity"]]) {
-  cases <- expand.grid(f = c(3, 12, 36, 72), HR = c(0.6, 0.7))
+  cases <- expand.grid(f = c(3, 12, 36, 72), HR = c(0.6, 0.7),
+                       hypothesis = c("alternative", "null"),
+                       stringsAsFactors = FALSE)
   result <- simulate_cases(cases, function(k) {
     x <- EXAMPLES$phase3
     x$f  <- cases$f[k]
     x$HR <- cases$HR[k]
-    x
-  }, first = 40)
+    c(x, list(HR_true = if (cases$hypothesis[k] == "null") 1 else x$HR))
+  }, null_row = c(9:16, 9:16), first = 40)
   save_data(list(result = result), "maturity_data")
 }
 
 # =============================================================================
 # Table S2: Weibull survival times (control median of the phase 3 example) and
-# treatment effect that starts 3 or 6 months after entry
+# treatment effect that starts 3 or 6 months after entry. The delay does not
+# matter under the null hypothesis, so that the three exponential cases have the
+# same null case.
 # =============================================================================
 if (RUN[["model"]]) {
-  cases <- data.frame(shape = c(0.7, 1.5, 1, 1, 1),
-                      effect_delay = c(0, 0, 0, 3, 6))
+  cases <- data.frame(shape = c(0.7, 1.5, 1, 1, 1, 0.7, 1.5, 1),
+                      effect_delay = c(0, 0, 0, 3, 6, 0, 0, 0),
+                      hypothesis = rep(c("alternative", "null"), c(5, 3)))
   result <- simulate_cases(cases, function(k) {
     x <- EXAMPLES$phase3
     shape <- cases$shape[k]
     # Hazard parameter that keeps the control median of 18 months
     x$hazard_c <- log(2)^(1 / shape) / 18
-    c(x, list(shape = shape, effect_delay = cases$effect_delay[k]))
-  }, first = 60)
+    c(x, list(shape = shape, effect_delay = cases$effect_delay[k],
+              HR_true = if (cases$hypothesis[k] == "null") 1 else x$HR))
+  }, null_row = c(6:8, 8, 8, 6:8), first = 60)
   save_data(list(result = result), "model_data")
 }
 

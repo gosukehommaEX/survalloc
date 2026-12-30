@@ -7,7 +7,7 @@
 * `accrual_delay()` computes the accrual multiplier when the faster accrual starts after a delay.
 * `interim_time()` compares the calendar times at which given fractions of the events are expected.
 * `arm_cost()` computes the arm sizes and the cost relative to the 1:1 trial.
-* `sim_logrank()` simulates the power and the type I error rate of the log-rank test, with an analysis at a calendar time or at a number of events, and with a delayed treatment effect.
+* `sim_logrank()` simulates the power and the type I error rate of the log-rank test, with an analysis at a calendar time or at a number of events, and with a delayed treatment effect. It can return the statistics of the simulated trials (`statistic = TRUE`), from which critical values that give every trial the same type I error rate can be obtained.
 * `design_surv()` computes the number of events, the sample sizes, the accrual duration and the trial duration.
 * `prob_event()` computes the probability that the event of a patient is observed, for piecewise constant accrual rates, exponential or Weibull survival times and exponential dropout.
 * All results except that of `prob_event()` have `print()` and `plot()` methods.

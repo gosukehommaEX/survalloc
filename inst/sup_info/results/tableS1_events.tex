@@ -1,36 +1,33 @@
 \begin{table}[p]
 \centering
-\caption{Simulated power and type I error rate (\%) of the one-sided log-rank test when each trial is analyzed at the number of events expected at the end of the trial (400,000 simulated trials for each value).}
+\caption{Simulated power, type I error rate and size-adjusted power (\%) of the one-sided log-rank test when each trial is analyzed at the number of events expected at the end of the trial (400,000 simulated trials for each value).}
 \label{tab:events}
-\begin{tabular}{lrrrrrr}
+\begin{tabular}{lrrrrrrrrr}
 \toprule
- & \multicolumn{3}{c}{Power} & \multicolumn{3}{c}{Type I error rate} \\
-\cmidrule(lr){2-4} \cmidrule(lr){5-7}
-Multiplier & 2:1 & 3:1 & 4:1 & 2:1 & 3:1 & 4:1 \\
+ & \multicolumn{3}{c}{Power} & \multicolumn{3}{c}{Type I error rate} & \multicolumn{3}{c}{Size-adjusted power} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+Multiplier & 2:1 & 3:1 & 4:1 & 2:1 & 3:1 & 4:1 & 2:1 & 3:1 & 4:1 \\
 \midrule
-\multicolumn{7}{l}{Phase 2 oncology ($\alpha = 0.1$, $1 - \beta = 0.8$)} \\
-1:1 trial & \multicolumn{3}{c}{79.7} & \multicolumn{3}{c}{10.00} \\
-$\kappa_{\rm F}$ & 76.9 & 75.5 & 74.7 & 10.34 & 10.60 & 10.74 \\
-$\kappa_{\rm R}$ & 78.2 & 77.5 & 77.3 & 10.46 & 10.64 & 10.57 \\
-$\kappa_{\rm LR}$ & 79.6 & 79.6 & 79.6 & 10.36 & 10.50 & 10.62 \\
-$\kappa_{0}$ & 80.1 & 80.5 & 80.7 & 10.35 & 10.52 & 10.68 \\
-$\kappa_{\rm S}$ & 81.9 & 83.3 & 84.1 & 10.40 & 10.53 & 10.68 \\
+\multicolumn{10}{l}{Phase 2 oncology ($\alpha = 0.1$, $1 - \beta = 0.8$)} \\
+1:1 trial & \multicolumn{3}{c}{79.7} & \multicolumn{3}{c}{10.00} & \multicolumn{3}{c}{79.7} \\
+$\kappa_{\rm F}$ & 76.9 & 75.5 & 74.7 & 10.34 & 10.60 & 10.74 & 76.3 & 74.5 & 73.4 \\
+$\kappa_{\rm R}$ & 78.2 & 77.5 & 77.3 & 10.46 & 10.64 & 10.57 & 77.4 & 76.5 & 76.3 \\
+$\kappa_{0}$ & 80.1 & 80.5 & 80.7 & 10.35 & 10.52 & 10.68 & 79.6 & 79.7 & 79.7 \\
+$\kappa_{\rm S}$ & 81.9 & 83.3 & 84.1 & 10.40 & 10.53 & 10.68 & 81.3 & 82.5 & 83.1 \\
 \midrule
-\multicolumn{7}{l}{Phase 3 oncology ($\alpha = 0.025$, $1 - \beta = 0.9$)} \\
-1:1 trial & \multicolumn{3}{c}{89.9} & \multicolumn{3}{c}{2.52} \\
-$\kappa_{\rm F}$ & 87.9 & 87.0 & 86.3 & 2.67 & 2.73 & 2.80 \\
-$\kappa_{\rm R}$ & 89.0 & 88.5 & 88.4 & 2.70 & 2.71 & 2.76 \\
-$\kappa_{\rm LR}$ & 89.9 & 89.8 & 89.8 & 2.60 & 2.72 & 2.74 \\
-$\kappa_{0}$ & 90.2 & 90.5 & 90.6 & 2.64 & 2.68 & 2.74 \\
-$\kappa_{\rm S}$ & 91.4 & 92.2 & 92.6 & 2.60 & 2.72 & 2.75 \\
+\multicolumn{10}{l}{Phase 3 oncology ($\alpha = 0.025$, $1 - \beta = 0.9$)} \\
+1:1 trial & \multicolumn{3}{c}{89.9} & \multicolumn{3}{c}{2.52} & \multicolumn{3}{c}{89.8} \\
+$\kappa_{\rm F}$ & 87.9 & 87.0 & 86.3 & 2.67 & 2.73 & 2.80 & 87.4 & 86.1 & 85.2 \\
+$\kappa_{\rm R}$ & 89.0 & 88.5 & 88.4 & 2.70 & 2.71 & 2.76 & 88.4 & 87.9 & 87.5 \\
+$\kappa_{0}$ & 90.2 & 90.5 & 90.6 & 2.64 & 2.68 & 2.74 & 89.8 & 89.9 & 89.9 \\
+$\kappa_{\rm S}$ & 91.4 & 92.2 & 92.6 & 2.60 & 2.72 & 2.75 & 91.1 & 91.6 & 92.0 \\
 \midrule
-\multicolumn{7}{l}{Cardiovascular ($\alpha = 0.025$, $1 - \beta = 0.9$)} \\
-1:1 trial & \multicolumn{3}{c}{89.9} & \multicolumn{3}{c}{2.54} \\
-$\kappa_{\rm F}$ & 88.8 & 88.4 & 88.0 & 2.56 & 2.68 & 2.70 \\
-$\kappa_{\rm R}$ & 89.3 & 89.0 & 88.7 & 2.58 & 2.59 & 2.67 \\
-$\kappa_{\rm LR}$ & 90.0 & 89.9 & 89.9 & 2.58 & 2.67 & 2.63 \\
-$\kappa_{0}$ & 90.1 & 90.3 & 90.4 & 2.58 & 2.63 & 2.63 \\
-$\kappa_{\rm S}$ & 91.0 & 91.6 & 91.8 & 2.58 & 2.62 & 2.67 \\
+\multicolumn{10}{l}{Cardiovascular ($\alpha = 0.025$, $1 - \beta = 0.9$)} \\
+1:1 trial & \multicolumn{3}{c}{89.9} & \multicolumn{3}{c}{2.54} & \multicolumn{3}{c}{89.8} \\
+$\kappa_{\rm F}$ & 88.8 & 88.4 & 88.0 & 2.56 & 2.68 & 2.70 & 88.7 & 87.8 & 87.4 \\
+$\kappa_{\rm R}$ & 89.3 & 89.0 & 88.7 & 2.58 & 2.59 & 2.67 & 89.1 & 88.7 & 88.2 \\
+$\kappa_{0}$ & 90.1 & 90.3 & 90.4 & 2.58 & 2.63 & 2.63 & 89.9 & 89.9 & 90.0 \\
+$\kappa_{\rm S}$ & 91.0 & 91.6 & 91.8 & 2.58 & 2.62 & 2.67 & 90.8 & 91.3 & 91.4 \\
 \bottomrule
 \end{tabular}
 \end{table}

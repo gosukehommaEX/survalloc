@@ -154,6 +154,9 @@ example_label <- function(x) {
 ratio_label <- function(r) factor(paste0(r, ":1"), paste0(SET$R, ":1"))
 RATIO_COLOURS <- stats::setNames(OKABE[c(5, 6, 3)], paste0(SET$R, ":1"))
 METHODS <- c("kappa_F", "kappa_R", "kappa_LR", "kappa_0", "kappa_S")
+# Multipliers of the simulation results; kappa_LR, which is nearly the same as
+# kappa_0, is simulated but not shown
+METHODS_SIM <- setdiff(METHODS, "kappa_LR")
 METHOD_COLOURS <- stats::setNames(OKABE[c(1, 2, 8, 6, 5)], METHODS)
 METHOD_LABELS <- c(kappa_F  = expression(kappa[F]),
                    kappa_R  = expression(kappa[R]),
@@ -220,32 +223,47 @@ save_slide_figure(p2, "Figure2_slide")
 
 # =============================================================================
 # Figure 3: simulated power of the r:1 trial minus that of the 1:1 trial, in
-# percentage points, with 95% confidence intervals of the simulation
+# percentage points, with 95% confidence intervals of the simulation. Upper
+# row: usual critical value z_alpha; lower row: size-adjusted power.
 # =============================================================================
 sim <- sim_data$result
-d3 <- sim[sim$hypothesis == "alternative" & sim$method != "1:1", ]
-d3$panel  <- example_label(d3$example)
-d3$method <- factor(d3$method, METHODS)
-d3$lower  <- 100 * (d3$difference - stats::qnorm(0.975) * d3$se_difference)
-d3$upper  <- 100 * (d3$difference + stats::qnorm(0.975) * d3$se_difference)
-p3 <- ggplot(d3, aes(x = .data$r, y = 100 * .data$difference,
-                     colour = .data$method, shape = .data$method)) +
-  geom_hline(yintercept = 0, colour = "grey50", linewidth = LW / 2) +
-  geom_line(linewidth = LW, show.legend = FALSE) +
-  geom_errorbar(aes(ymin = .data$lower, ymax = .data$upper), width = 0.12,
-                linewidth = LW / 2, show.legend = FALSE) +
-  geom_point(size = 1.5 * PS) +
-  facet_wrap(~ panel) +
-  scale_x_continuous(breaks = SET$R, labels = paste0(SET$R, ":1"),
-                     expand = expansion(add = 0.25)) +
-  scale_colour_manual(values = METHOD_COLOURS, labels = METHOD_LABELS) +
-  scale_shape_manual(values = c(15, 17, 1, 19, 18), labels = METHOD_LABELS) +
-  labs(x = "Randomization ratio",
-       y = "Difference in power (percentage points)", colour = "Multiplier",
-       shape = "Multiplier") +
-  theme_paper()
-save_figure(p3, "Figure3", width = 16, height = 9)
-save_slide_figure(p3, "Figure3_slide")
+sim_alt <- sim[sim$hypothesis == "alternative" & sim$method %in% METHODS_SIM, ]
+POWER_LABELS <- c("Usual critical value", "Size-adjusted")
+d3 <- do.call(rbind, lapply(1:2, function(i) {
+  suffix <- c("", "_adjusted")[i]
+  value  <- sim_alt[[paste0("difference", suffix)]]
+  half   <- stats::qnorm(0.975) * sim_alt[[paste0("se_difference", suffix)]]
+  data.frame(panel = example_label(sim_alt$example), r = sim_alt$r,
+             method = factor(sim_alt$method, METHODS_SIM),
+             power = factor(POWER_LABELS[i], POWER_LABELS),
+             difference = 100 * value, lower = 100 * (value - half),
+             upper = 100 * (value + half))
+}))
+figure3 <- function(data, facet) {
+  ggplot(data, aes(x = .data$r, y = .data$difference, colour = .data$method,
+                   shape = .data$method)) +
+    geom_hline(yintercept = 0, colour = "grey50", linewidth = LW / 2) +
+    geom_line(linewidth = LW, show.legend = FALSE) +
+    geom_errorbar(aes(ymin = .data$lower, ymax = .data$upper), width = 0.12,
+                  linewidth = LW / 2, show.legend = FALSE) +
+    geom_point(size = 1.5 * PS) +
+    facet +
+    scale_x_continuous(breaks = SET$R, labels = paste0(SET$R, ":1"),
+                       expand = expansion(add = 0.25)) +
+    scale_colour_manual(values = METHOD_COLOURS[METHODS_SIM],
+                        labels = METHOD_LABELS[METHODS_SIM]) +
+    scale_shape_manual(values = c(15, 17, 19, 18),
+                       labels = METHOD_LABELS[METHODS_SIM]) +
+    labs(x = "Randomization ratio",
+         y = "Difference in power (percentage points)", colour = "Multiplier",
+         shape = "Multiplier") +
+    theme_paper()
+}
+save_figure(figure3(d3, facet_grid(power ~ panel)), "Figure3", width = 16,
+            height = 13)
+# Size-adjusted power only, because two rows are too small on a slide
+save_slide_figure(figure3(d3[d3$power == POWER_LABELS[2], ],
+                          facet_wrap(~ panel)), "Figure3_slide")
 
 # =============================================================================
 # Figure 4: multiplier required when the faster accrual starts late
@@ -268,21 +286,23 @@ save_figure(p4, "Figure4", width = 15, height = 8)
 save_slide_figure(p4, "Figure4_slide")
 
 # =============================================================================
-# Table 1: multipliers and sample sizes of the three examples
+# Table 1: multipliers, sample sizes and events of the three examples
 # =============================================================================
 tab1_block <- function(example) {
   m    <- tab1_data$multiplier[tab1_data$multiplier$example == example, ]
   size <- function(n) formatC(n, format = "d", big.mark = ",")
-  head <- paste0("\\multicolumn{10}{l}{", SET$LABELS[[example]], "} \\\\")
+  head <- paste0("\\multicolumn{11}{l}{", SET$LABELS[[example]], "} \\\\")
   one <- m[m$r == 1, ]
   body <- c(
     paste0("1:1 & 1 & 1 & 1 & 1 & 1 & 0 & ", size(one$n_t), " & ",
-           size(one$n_c), " & ", size(one$N), " \\\\"),
+           size(one$n_c), " & ", size(one$N), " & ", size(round(one$events)),
+           " \\\\"),
     vapply(which(m$r > 1), function(i) {
       paste0(m$r[i], ":1 & ",
              paste(fmt(unlist(m[i, METHODS]), 3), collapse = " & "), " & ",
              fmt(100 * (m$kappa_0[i] - 1), 1), " & ", size(m$n_t[i]), " & ",
-             size(m$n_c[i]), " & ", size(m$N[i]), " \\\\")
+             size(m$n_c[i]), " & ", size(m$N[i]), " & ",
+             size(round(m$events[i])), " \\\\")
     }, character(1L)))
   c(head, body)
 }
@@ -299,17 +319,20 @@ assumptions <- function(example) {
 tab1_lines <- c(
   "\\begin{table}[p]",
   "\\centering",
-  paste0("\\caption{Accrual rate multipliers for three example trials and ",
-         "sample sizes when the accrual rate is multiplied by $\\kappa_{0} = ",
-         "(1 + r)^{2} / (4 r)$.}"),
+  paste0("\\caption{Accrual rate multipliers for three example trials, and ",
+         "sample sizes and numbers of events when the accrual rate is ",
+         "multiplied by $\\kappa_{0} = (1 + r)^{2} / (4 r)$.}"),
   "\\label{tab:examples}",
-  "\\begin{tabular}{lrrrrrrrrr}",
+  # Smaller gaps between the columns keep the table within the text width
+  "\\setlength{\\tabcolsep}{4pt}",
+  "\\begin{tabular}{lrrrrrrrrrr}",
   "\\toprule",
-  paste0(" & \\multicolumn{5}{c}{Multiplier} & Increase for & ",
-         "\\multicolumn{3}{c}{Sample size for $\\kappa_{0}$} \\\\"),
+  paste0(" & \\multicolumn{5}{c}{Multiplier} & Increase & ",
+         "\\multicolumn{3}{c}{Sample size for $\\kappa_{0}$} & Events \\\\"),
   "\\cmidrule(lr){2-6} \\cmidrule(lr){8-10}",
   paste0("$r$:1 & ", paste(METHOD_TEX[METHODS], collapse = " & "),
-         " & $\\kappa_{0}$ (\\%) & Treatment & Control & Total \\\\"),
+         " & for $\\kappa_{0}$ (\\%) & Treatment & Control & Total & for ",
+         "$\\kappa_{0}$ \\\\"),
   "\\midrule",
   tab1_block("phase2"),
   "\\midrule",
@@ -328,54 +351,61 @@ tab1_lines <- c(
          paste(vapply(names(SET$EXAMPLES), assumptions, ""), collapse = ""),
          "The sample size of the ",
          "control group is rounded up, and that of the treatment group is $r$ ",
-         "times this number.}"),
+         "times this number. The events are the number expected at the time ",
+         "$\\tau_{1}$ with these sample sizes.}"),
   "\\end{table}"
 )
 write_tex(tab1_lines, file.path(results_dir, "table1_examples.tex"))
 
 # =============================================================================
-# Table 2: simulated power and type I error rate of the log-rank test
+# Table 2: simulated power, type I error rate and size-adjusted power of the
+# log-rank test
 # =============================================================================
 tab2_block <- function(example) {
-  value <- function(hypothesis, method, digits) {
+  # Values (%) of the ratios SET$R, or the value of the 1:1 trial over three
+  # columns
+  value <- function(hypothesis, column, method, digits) {
     x <- sim[sim$example == example & sim$hypothesis == hypothesis &
                sim$method == method, ]
-    fmt(100 * x$reject[match(SET$R, x$r)], digits)
+    if (method == "1:1") {
+      return(paste0("\\multicolumn{3}{c}{", fmt(100 * x[[column]], digits),
+                    "}"))
+    }
+    fmt(100 * x[[column]][match(SET$R, x$r)], digits)
   }
-  one <- function(hypothesis, digits) {
-    x <- sim[sim$example == example & sim$hypothesis == hypothesis &
-               sim$method == "1:1", ]
-    fmt(100 * x$reject, digits)
-  }
-  c(paste0("\\multicolumn{7}{l}{", SET$LABELS[[example]], " ($\\alpha = ",
+  c(paste0("\\multicolumn{10}{l}{", SET$LABELS[[example]], " ($\\alpha = ",
            SET$EXAMPLES[[example]]$alpha, "$, $1 - \\beta = ",
            SET$EXAMPLES[[example]]$power, "$)} \\\\"),
-    paste0("1:1 trial & \\multicolumn{3}{c}{", one("alternative", 1),
-           "} & \\multicolumn{3}{c}{", one("null", 2), "} \\\\"),
-    vapply(METHODS, function(m) {
-      paste0(METHOD_TEX[[m]], " & ",
-             paste(c(value("alternative", m, 1), value("null", m, 2)),
+    vapply(c("1:1", METHODS_SIM), function(m) {
+      paste0(if (m == "1:1") "1:1 trial" else METHOD_TEX[[m]], " & ",
+             paste(c(value("alternative", "reject", m, 1),
+                     value("null", "reject", m, 2),
+                     value("alternative", "adjusted", m, 1)),
                    collapse = " & "), " \\\\")
     }, character(1L)))
 }
-max_se <- function(hypothesis) {
-  ceiling(1e4 * max(sim$se[sim$hypothesis == hypothesis])) / 100
+max_se <- function(hypothesis, column) {
+  x <- sim[sim$hypothesis == hypothesis &
+             sim$method %in% c("1:1", METHODS_SIM), ]
+  ceiling(1e4 * max(x[[column]])) / 100
 }
 tab2_lines <- c(
   "\\begin{table}[p]",
   "\\centering",
-  paste0("\\caption{Simulated power and type I error rate (\\%) of the ",
-         "one-sided log-rank test in the 1:1 trial and in $r$:1 trials of the ",
-         "same duration whose accrual rate is multiplied by each multiplier (",
+  paste0("\\caption{Simulated power, type I error rate and size-adjusted ",
+         "power (\\%) of the one-sided log-rank test in the 1:1 trial and in ",
+         "$r$:1 trials of the same duration whose accrual rate is multiplied ",
+         "by each multiplier (",
          formatC(SET$N_SIM, format = "d", big.mark = ","),
          " simulated trials for each value).}"),
   "\\label{tab:simulation}",
-  "\\begin{tabular}{lrrrrrr}",
+  "\\begin{tabular}{lrrrrrrrrr}",
   "\\toprule",
   paste0(" & \\multicolumn{3}{c}{Power} & ",
-         "\\multicolumn{3}{c}{Type I error rate} \\\\"),
-  "\\cmidrule(lr){2-4} \\cmidrule(lr){5-7}",
-  paste0("Multiplier & ", paste(rep(paste0(SET$R, ":1"), 2), collapse = " & "),
+         "\\multicolumn{3}{c}{Type I error rate} & ",
+         "\\multicolumn{3}{c}{Size-adjusted power} \\\\"),
+  "\\cmidrule(lr){2-4} \\cmidrule(lr){5-7} \\cmidrule(lr){8-10}",
+  paste0("Multiplier & ", paste(rep(paste0(SET$R, ":1"), 3), collapse = " & "),
          " \\\\"),
   "\\midrule",
   tab2_block("phase2"),
@@ -388,10 +418,15 @@ tab2_lines <- c(
   "",
   "\\smallskip",
   paste0("\\parbox{\\textwidth}{\\footnotesize The assumptions of the trials ",
-         "are given in Table~\\ref{tab:examples}. The standard error is at ",
-         "most ", fmt(max_se("alternative"), 2), " percentage points for the ",
-         "power and ", fmt(max_se("null"), 2), " percentage points for the ",
-         "type I error rate.}"),
+         "are given in Table~\\ref{tab:examples}. The power and the type I ",
+         "error rate are those of the test with the critical value ",
+         "$z_{\\alpha}$. For the size-adjusted power, the critical value of ",
+         "each trial design is the upper $\\alpha$ quantile of the simulated ",
+         "null distribution. The standard error is at most ",
+         fmt(max_se("alternative", "se"), 2), ", ",
+         fmt(max_se("null", "se"), 2), " and ",
+         fmt(max_se("alternative", "se_adjusted"), 2),
+         " percentage points for the three quantities.}"),
   "\\end{table}"
 )
 write_tex(tab2_lines, file.path(results_dir, "table2_simulation.tex"))
@@ -480,22 +515,49 @@ for (r in SET$R) {
           "tab1_data$size")
 }
 # Smallest and largest difference in power from the 1:1 trial over the examples
-# and the ratios, for each multiplier (percentage points)
-for (m in METHODS) {
-  x <- 100 * d3$difference[d3$method == m]
-  add_num(paste0("power_diff_min_", m), min(x), 1,
-          paste("Smallest difference in power,", m),
-          "sim_data$result, alternative")
-  add_num(paste0("power_diff_max_", m), max(x), 1,
-          paste("Largest difference in power,", m),
-          "sim_data$result, alternative")
+# and the ratios, for each multiplier (percentage points), and the largest loss
+# as a positive number; key "power" with the critical value z_alpha, key
+# "adjusted" for the size-adjusted power
+for (key in c("power", "adjusted")) {
+  column <- if (key == "power") "difference" else "difference_adjusted"
+  name   <- if (key == "power") "power" else "size-adjusted power"
+  for (m in METHODS_SIM) {
+    x <- 100 * sim_alt[[column]][sim_alt$method == m]
+    add_num(paste0(key, "_diff_min_", m), min(x), 1,
+            paste0("Smallest difference in ", name, ", ", m),
+            "sim_data$result, alternative")
+    add_num(paste0(key, "_diff_max_", m), max(x), 1,
+            paste0("Largest difference in ", name, ", ", m),
+            "sim_data$result, alternative")
+    add_num(paste0(key, "_loss_max_", m), -min(x), 1,
+            paste0("Largest loss of ", name, ", ", m),
+            "sim_data$result, alternative")
+  }
 }
-# Largest loss of power for the multipliers below kappa_0, as a positive number
-for (m in c("kappa_F", "kappa_R")) {
-  add_num(paste0("power_loss_max_", m),
-          -min(100 * d3$difference[d3$method == m]), 1,
-          paste("Largest loss of power,", m), "sim_data$result, alternative")
+# Largest relative difference between kappa_LR and kappa_0 in Table 1 (%)
+x <- tab1_data$multiplier
+add_num("kappaLR_relative_max", 100 * max(abs(x$kappa_LR / x$kappa_0 - 1)), 1,
+        "Largest difference of kappa_LR from kappa_0 (%)",
+        "tab1_data$multiplier")
+# Upper bound of the absolute correction of kappa_LR for alpha = 0.025 and a
+# power of 0.9
+z <- stats::qnorm(c(0.975, 0.9))
+add_num("kappaLR_C_max", (z[1L] - z[2L]) / (3 * sum(z)), 2,
+        "Largest value of C, alpha = 0.025, power 0.9", "closed form")
+# Examples of Freidlin and Korn (2024): increase of the sample size for kappa_R
+for (i in 1:2) {
+  add_num(paste0("literature_kappaR_", i),
+          100 * (tab1_data$literature$kappa_R[i] - 1), 0,
+          sprintf("Increase for kappa_R, 2:1, example %d of the literature (%%)",
+                  i), "tab1_data$literature")
 }
+# Expansion of the type I error rate for kappa_0 against the simulation
+x <- merge(x[x$r > 1, c("example", "r", "type1")],
+           sim[sim$hypothesis == "null" & sim$method == "kappa_0", ])
+add_num("type1_expansion_diff_max", 100 * max(abs(x$type1 - x$reject)), 1,
+        paste("Largest difference of the type I error rate between the",
+              "expansion and the simulation, kappa_0 (percentage points)"),
+        "tab1_data$multiplier, sim_data$result")
 # Simulated type I error rate of the examples (%)
 for (example in names(SET$EXAMPLES)) {
   x <- sim[sim$example == example & sim$hypothesis == "null", ]
@@ -518,7 +580,8 @@ for (example in names(SET$EXAMPLES)) {
 for (example in unique(fig4_data$curve$example)) {
   x <- fig4_data$curve
   x <- x[x$example == example & x$r == 2 & abs(x$delay - 6) < 1e-9, ]
-  add_num(paste0("delay6_r2_", example), x$kappa_0, 1,
+  add_num(paste0("delay6_r2_", example), x$kappa_0,
+          if (example == "phase3") 2 else 1,
           paste("Required multiplier when faster accrual starts after 6",
                 "months, 2:1,", example), "fig4_data$curve")
 }
@@ -546,6 +609,10 @@ add_num("phase3_nt_r2", x$n_t[x$r == 2], 0,
         "Treatment group for kappa_0, 2:1, phase3", "tab1_data$multiplier")
 add_num("phase3_nc_r2", x$n_c[x$r == 2], 0,
         "Control group for kappa_0, 2:1, phase3", "tab1_data$multiplier")
+add_num("phase3_events_r1", x$events[x$r == 1], 0,
+        "Expected events of the 1:1 trial, phase3", "tab1_data$multiplier")
+add_num("phase3_events_r2", x$events[x$r == 2], 0,
+        "Expected events for kappa_0, 2:1, phase3", "tab1_data$multiplier")
 rate <- SET$EXAMPLES$phase3$omega_k
 add_num("phase3_rate_r2", rate * x$kappa_0[x$r == 2], 0,
         "Accrual rate for kappa_0, 2:1, phase3 (patients per month)",

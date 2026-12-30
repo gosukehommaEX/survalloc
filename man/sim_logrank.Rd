@@ -22,7 +22,8 @@ sim_logrank(
   effect_delay = 0,
   analysis = c("time", "events"),
   n_sim = 10000,
-  seed = NULL
+  seed = NULL,
+  statistic = FALSE
 )
 }
 \arguments{
@@ -84,6 +85,9 @@ default is 10000.}
 \item{seed}{Seed of the random numbers, a whole number from 0 to 2^31 - 1.
 The default \code{NULL} takes it from the random numbers of R, so that
 \code{set.seed()} makes the result reproducible.}
+
+\item{statistic}{If \code{TRUE}, the log-rank statistics of all simulated
+trials are returned as well. The default is \code{FALSE}.}
 }
 \value{
 An object of class \code{"sim_logrank"}, a list with
@@ -99,6 +103,9 @@ time of the analysis), \code{mean_z} and \code{var_z} (mean and variance
 of the log-rank statistic, positive in favor of the treatment),
 \code{reject} (rejection probability), \code{se} (its standard error),
 \code{difference} (from the 1:1 trial) and \code{se_difference}.}
+\item{statistic}{Only with \code{statistic = TRUE}: matrix of the log-rank
+statistics with one row for each simulated trial and one column for each
+row of \code{result}.}
 }
 \description{
 Simulates r:1 trials (treatment to control) that have the accrual duration
@@ -116,12 +123,30 @@ than this number, the trial is analyzed at the last event.
 The rows are simulated with independent random numbers (64-bit Mersenne
 Twister), so that the standard error of a difference is the root of the sum
 of the two variances. The random numbers of R are not used in the simulation.
+
+With the critical value \code{qnorm(1 - alpha)}, the type I error rate of the
+one-sided test is slightly higher in an r:1 trial than in the 1:1 trial. To
+compare the power at the same type I error rate, take the critical value of
+each row from the statistics simulated with \code{HR_true = 1} and
+\code{statistic = TRUE}; see the examples.
 }
 \examples{
 x <- sim_logrank(HR = 0.7, hazard_c = log(2) / 18, omega_k = 50, f = 12,
                  d = 0.1, r = 2, n_sim = 1000, seed = 1)
 x
 plot(x)
+
+# Power with critical values that give each trial the type I error rate 0.025
+simulate <- function(HR_true, seed) {
+  sim_logrank(HR = 0.7, hazard_c = log(2) / 18, omega_k = 50, f = 12,
+              d = 0.1, r = 2, HR_true = HR_true, n_sim = 1000, seed = seed,
+              statistic = TRUE)
+}
+null <- simulate(HR_true = 1, seed = 2)
+alternative <- simulate(HR_true = 0.7, seed = 3)
+critical <- apply(null$statistic, 2, quantile, probs = 0.975)
+data.frame(method = alternative$result$method,
+           power = colMeans(sweep(alternative$statistic, 2, critical) > 0))
 
 }
 \references{

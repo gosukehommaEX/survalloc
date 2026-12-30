@@ -1,53 +1,50 @@
 \begin{table}[p]
 \centering
-\caption{Simulated power (\%) of the one-sided log-rank test in the phase 3 oncology example with Weibull survival times and with a treatment effect that starts after a delay (400,000 simulated trials for each value).}
+\caption{Simulated power and size-adjusted power (\%) of the one-sided log-rank test in the phase 3 oncology example with Weibull survival times and with a treatment effect that starts after a delay (400,000 simulated trials for each value).}
 \label{tab:model}
-\begin{tabular}{l@{\hspace{3em}}r@{\hspace{2em}}r@{\hspace{2em}}r}
+\begin{tabular}{lrrrrrr}
 \toprule
-Multiplier & 2:1 & 3:1 & 4:1 \\
+ & \multicolumn{3}{c}{Power} & \multicolumn{3}{c}{Size-adjusted power} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+Multiplier & 2:1 & 3:1 & 4:1 & 2:1 & 3:1 & 4:1 \\
 \midrule
-\multicolumn{4}{l}{Weibull, shape 0.7} \\
-1:1 trial & \multicolumn{3}{c}{89.7} \\
-$\kappa_{\rm F}$ & 88.0 & 87.1 & 86.4 \\
-$\kappa_{\rm R}$ & 89.0 & 88.6 & 88.4 \\
-$\kappa_{\rm LR}$ & 89.8 & 89.9 & 89.9 \\
-$\kappa_{0}$ & 90.3 & 90.5 & 90.5 \\
-$\kappa_{\rm S}$ & 91.5 & 92.2 & 92.7 \\
+\multicolumn{7}{l}{Weibull, shape 0.7} \\
+1:1 trial & \multicolumn{3}{c}{89.7} & \multicolumn{3}{c}{89.7} \\
+$\kappa_{\rm F}$ & 88.0 & 87.1 & 86.4 & 87.5 & 86.3 & 85.5 \\
+$\kappa_{\rm R}$ & 89.0 & 88.6 & 88.4 & 88.6 & 88.0 & 87.6 \\
+$\kappa_{0}$ & 90.3 & 90.5 & 90.5 & 89.8 & 89.9 & 89.9 \\
+$\kappa_{\rm S}$ & 91.5 & 92.2 & 92.7 & 91.0 & 91.8 & 92.2 \\
 \midrule
-\multicolumn{4}{l}{Weibull, shape 1.5} \\
-1:1 trial & \multicolumn{3}{c}{89.8} \\
-$\kappa_{\rm F}$ & 88.0 & 87.0 & 86.2 \\
-$\kappa_{\rm R}$ & 89.1 & 88.6 & 88.4 \\
-$\kappa_{\rm LR}$ & 89.8 & 89.9 & 90.0 \\
-$\kappa_{0}$ & 90.3 & 90.4 & 90.6 \\
-$\kappa_{\rm S}$ & 91.4 & 92.1 & 92.6 \\
+\multicolumn{7}{l}{Weibull, shape 1.5} \\
+1:1 trial & \multicolumn{3}{c}{89.8} & \multicolumn{3}{c}{89.8} \\
+$\kappa_{\rm F}$ & 88.0 & 87.0 & 86.2 & 87.5 & 86.1 & 85.1 \\
+$\kappa_{\rm R}$ & 89.1 & 88.6 & 88.4 & 88.6 & 87.9 & 87.5 \\
+$\kappa_{0}$ & 90.3 & 90.4 & 90.6 & 89.8 & 89.9 & 89.9 \\
+$\kappa_{\rm S}$ & 91.4 & 92.1 & 92.6 & 91.1 & 91.7 & 91.9 \\
 \midrule
-\multicolumn{4}{l}{Exponential, proportional hazards} \\
-1:1 trial & \multicolumn{3}{c}{89.8} \\
-$\kappa_{\rm F}$ & 88.0 & 86.9 & 86.3 \\
-$\kappa_{\rm R}$ & 89.1 & 88.6 & 88.3 \\
-$\kappa_{\rm LR}$ & 89.9 & 89.9 & 89.9 \\
-$\kappa_{0}$ & 90.2 & 90.4 & 90.7 \\
-$\kappa_{\rm S}$ & 91.5 & 92.2 & 92.6 \\
+\multicolumn{7}{l}{Exponential, proportional hazards} \\
+1:1 trial & \multicolumn{3}{c}{89.8} & \multicolumn{3}{c}{89.9} \\
+$\kappa_{\rm F}$ & 88.0 & 86.9 & 86.3 & 87.7 & 86.0 & 85.3 \\
+$\kappa_{\rm R}$ & 89.1 & 88.6 & 88.3 & 88.4 & 87.9 & 87.5 \\
+$\kappa_{0}$ & 90.2 & 90.4 & 90.7 & 89.9 & 89.8 & 90.0 \\
+$\kappa_{\rm S}$ & 91.5 & 92.2 & 92.6 & 91.0 & 91.8 & 92.0 \\
 \midrule
-\multicolumn{4}{l}{Exponential, effect after 3 months} \\
-1:1 trial & \multicolumn{3}{c}{69.4} \\
-$\kappa_{\rm F}$ & 66.8 & 65.4 & 64.6 \\
-$\kappa_{\rm R}$ & 68.3 & 67.8 & 67.3 \\
-$\kappa_{\rm LR}$ & 69.5 & 69.5 & 69.6 \\
-$\kappa_{0}$ & 70.2 & 70.6 & 70.8 \\
-$\kappa_{\rm S}$ & 72.0 & 73.3 & 74.1 \\
+\multicolumn{7}{l}{Exponential, effect after 3 months} \\
+1:1 trial & \multicolumn{3}{c}{69.4} & \multicolumn{3}{c}{69.5} \\
+$\kappa_{\rm F}$ & 66.8 & 65.4 & 64.6 & 66.2 & 63.9 & 62.8 \\
+$\kappa_{\rm R}$ & 68.3 & 67.8 & 67.3 & 67.0 & 66.6 & 65.8 \\
+$\kappa_{0}$ & 70.2 & 70.6 & 70.8 & 69.7 & 69.3 & 69.4 \\
+$\kappa_{\rm S}$ & 72.0 & 73.3 & 74.1 & 71.1 & 72.4 & 72.8 \\
 \midrule
-\multicolumn{4}{l}{Exponential, effect after 6 months} \\
-1:1 trial & \multicolumn{3}{c}{44.7} \\
-$\kappa_{\rm F}$ & 42.5 & 41.3 & 40.8 \\
-$\kappa_{\rm R}$ & 43.8 & 43.3 & 43.0 \\
-$\kappa_{\rm LR}$ & 44.6 & 44.8 & 45.0 \\
-$\kappa_{0}$ & 45.2 & 45.6 & 45.6 \\
-$\kappa_{\rm S}$ & 46.8 & 47.9 & 48.6 \\
+\multicolumn{7}{l}{Exponential, effect after 6 months} \\
+1:1 trial & \multicolumn{3}{c}{44.7} & \multicolumn{3}{c}{44.8} \\
+$\kappa_{\rm F}$ & 42.5 & 41.3 & 40.8 & 41.9 & 39.7 & 39.0 \\
+$\kappa_{\rm R}$ & 43.8 & 43.3 & 43.0 & 42.3 & 41.9 & 41.4 \\
+$\kappa_{0}$ & 45.2 & 45.6 & 45.6 & 44.6 & 44.0 & 44.0 \\
+$\kappa_{\rm S}$ & 46.8 & 47.9 & 48.6 & 45.7 & 46.9 & 47.0 \\
 \bottomrule
 \end{tabular}
 
 \smallskip
-\parbox{\textwidth}{\footnotesize The control median is 18 months for all distributions. The trials are designed for proportional hazards; with a delay, the hazard ratio is 1 until the start of the effect.}
+\parbox{\textwidth}{\footnotesize The control median is 18 months for all distributions. The trials are designed for proportional hazards; with a delay, the hazard ratio is 1 until the start of the effect. The case of exponential survival times with proportional hazards is that of Table~2 of the main article, simulated again with other random numbers.}
 \end{table}

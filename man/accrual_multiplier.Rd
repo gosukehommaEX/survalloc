@@ -87,8 +87,9 @@ end. The columns of the result are
     (1 + theta) / (1 + r * theta)};
 \item \code{kappa_R}: formula of Rubinstein et al. (1981),
 \code{(1 + r) * (1 + r * theta) / (2 * r * (1 + theta))};
-\item \code{kappa_LR}: second-order expansion of the log-rank statistic,
-\code{kappa_0} with a small correction for the hazard ratio;
+\item \code{kappa_LR}: expansion of the log-rank statistic for a test with
+the type I error rate \code{alpha} in both trials, \code{kappa_0} with a
+small correction for the hazard ratio;
 \item \code{kappa_0}: \code{(1 + r)^2 / (4 * r)};
 \item \code{kappa_S}: formula of Schoenfeld (1981),
 \code{(1 + r)^3 * (1 + theta) / (8 * r * (1 + r * theta))};

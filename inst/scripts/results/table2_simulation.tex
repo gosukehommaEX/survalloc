@@ -1,39 +1,36 @@
 \begin{table}[p]
 \centering
-\caption{Simulated power and type I error rate (\%) of the one-sided log-rank test in the 1:1 trial and in $r$:1 trials of the same duration whose accrual rate is multiplied by each multiplier (400,000 simulated trials for each value).}
+\caption{Simulated power, type I error rate and size-adjusted power (\%) of the one-sided log-rank test in the 1:1 trial and in $r$:1 trials of the same duration whose accrual rate is multiplied by each multiplier (400,000 simulated trials for each value).}
 \label{tab:simulation}
-\begin{tabular}{lrrrrrr}
+\begin{tabular}{lrrrrrrrrr}
 \toprule
- & \multicolumn{3}{c}{Power} & \multicolumn{3}{c}{Type I error rate} \\
-\cmidrule(lr){2-4} \cmidrule(lr){5-7}
-Multiplier & 2:1 & 3:1 & 4:1 & 2:1 & 3:1 & 4:1 \\
+ & \multicolumn{3}{c}{Power} & \multicolumn{3}{c}{Type I error rate} & \multicolumn{3}{c}{Size-adjusted power} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+Multiplier & 2:1 & 3:1 & 4:1 & 2:1 & 3:1 & 4:1 & 2:1 & 3:1 & 4:1 \\
 \midrule
-\multicolumn{7}{l}{Phase 2 oncology ($\alpha = 0.1$, $1 - \beta = 0.8$)} \\
-1:1 trial & \multicolumn{3}{c}{79.7} & \multicolumn{3}{c}{9.95} \\
-$\kappa_{\rm F}$ & 77.0 & 75.7 & 74.7 & 10.42 & 10.71 & 10.83 \\
-$\kappa_{\rm R}$ & 78.4 & 77.7 & 77.3 & 10.42 & 10.58 & 10.69 \\
-$\kappa_{\rm LR}$ & 79.7 & 79.7 & 79.6 & 10.32 & 10.54 & 10.76 \\
-$\kappa_{0}$ & 80.2 & 80.5 & 80.8 & 10.42 & 10.55 & 10.74 \\
-$\kappa_{\rm S}$ & 82.0 & 83.2 & 84.1 & 10.39 & 10.51 & 10.54 \\
+\multicolumn{10}{l}{Phase 2 oncology ($\alpha = 0.1$, $1 - \beta = 0.8$)} \\
+1:1 trial & \multicolumn{3}{c}{79.7} & \multicolumn{3}{c}{9.95} & \multicolumn{3}{c}{79.8} \\
+$\kappa_{\rm F}$ & 77.0 & 75.7 & 74.7 & 10.42 & 10.71 & 10.83 & 76.3 & 74.4 & 73.2 \\
+$\kappa_{\rm R}$ & 78.4 & 77.7 & 77.3 & 10.42 & 10.58 & 10.69 & 77.7 & 76.8 & 76.2 \\
+$\kappa_{0}$ & 80.2 & 80.5 & 80.8 & 10.42 & 10.55 & 10.74 & 79.5 & 79.7 & 79.6 \\
+$\kappa_{\rm S}$ & 82.0 & 83.2 & 84.1 & 10.39 & 10.51 & 10.54 & 81.4 & 82.5 & 83.3 \\
 \midrule
-\multicolumn{7}{l}{Phase 3 oncology ($\alpha = 0.025$, $1 - \beta = 0.9$)} \\
-1:1 trial & \multicolumn{3}{c}{89.9} & \multicolumn{3}{c}{2.48} \\
-$\kappa_{\rm F}$ & 88.0 & 87.0 & 86.3 & 2.67 & 2.73 & 2.76 \\
-$\kappa_{\rm R}$ & 89.0 & 88.6 & 88.3 & 2.64 & 2.72 & 2.81 \\
-$\kappa_{\rm LR}$ & 89.9 & 89.9 & 89.9 & 2.59 & 2.72 & 2.74 \\
-$\kappa_{0}$ & 90.3 & 90.4 & 90.5 & 2.60 & 2.72 & 2.76 \\
-$\kappa_{\rm S}$ & 91.4 & 92.2 & 92.6 & 2.60 & 2.66 & 2.77 \\
+\multicolumn{10}{l}{Phase 3 oncology ($\alpha = 0.025$, $1 - \beta = 0.9$)} \\
+1:1 trial & \multicolumn{3}{c}{89.9} & \multicolumn{3}{c}{2.48} & \multicolumn{3}{c}{89.9} \\
+$\kappa_{\rm F}$ & 88.0 & 87.0 & 86.3 & 2.67 & 2.73 & 2.76 & 87.5 & 86.2 & 85.4 \\
+$\kappa_{\rm R}$ & 89.0 & 88.6 & 88.3 & 2.64 & 2.72 & 2.81 & 88.6 & 87.9 & 87.3 \\
+$\kappa_{0}$ & 90.3 & 90.4 & 90.5 & 2.60 & 2.72 & 2.76 & 90.0 & 89.8 & 89.8 \\
+$\kappa_{\rm S}$ & 91.4 & 92.2 & 92.6 & 2.60 & 2.66 & 2.77 & 91.1 & 91.8 & 91.9 \\
 \midrule
-\multicolumn{7}{l}{Cardiovascular ($\alpha = 0.025$, $1 - \beta = 0.9$)} \\
-1:1 trial & \multicolumn{3}{c}{89.8} & \multicolumn{3}{c}{2.52} \\
-$\kappa_{\rm F}$ & 88.9 & 88.4 & 88.0 & 2.55 & 2.60 & 2.63 \\
-$\kappa_{\rm R}$ & 89.2 & 88.9 & 88.7 & 2.57 & 2.65 & 2.65 \\
-$\kappa_{\rm LR}$ & 90.0 & 89.9 & 89.9 & 2.60 & 2.63 & 2.66 \\
-$\kappa_{0}$ & 90.2 & 90.3 & 90.4 & 2.52 & 2.58 & 2.65 \\
-$\kappa_{\rm S}$ & 90.9 & 91.6 & 91.9 & 2.61 & 2.58 & 2.63 \\
+\multicolumn{10}{l}{Cardiovascular ($\alpha = 0.025$, $1 - \beta = 0.9$)} \\
+1:1 trial & \multicolumn{3}{c}{89.8} & \multicolumn{3}{c}{2.52} & \multicolumn{3}{c}{89.8} \\
+$\kappa_{\rm F}$ & 88.9 & 88.4 & 88.0 & 2.55 & 2.60 & 2.63 & 88.7 & 88.1 & 87.6 \\
+$\kappa_{\rm R}$ & 89.2 & 88.9 & 88.7 & 2.57 & 2.65 & 2.65 & 89.0 & 88.5 & 88.3 \\
+$\kappa_{0}$ & 90.2 & 90.3 & 90.4 & 2.52 & 2.58 & 2.65 & 90.1 & 90.1 & 90.0 \\
+$\kappa_{\rm S}$ & 90.9 & 91.6 & 91.9 & 2.61 & 2.58 & 2.63 & 90.6 & 91.4 & 91.6 \\
 \bottomrule
 \end{tabular}
 
 \smallskip
-\parbox{\textwidth}{\footnotesize The assumptions of the trials are given in Table~\ref{tab:examples}. The standard error is at most 0.07 percentage points for the power and 0.05 percentage points for the type I error rate.}
+\parbox{\textwidth}{\footnotesize The assumptions of the trials are given in Table~\ref{tab:examples}. The power and the type I error rate are those of the test with the critical value $z_{\alpha}$. For the size-adjusted power, the critical value of each trial design is the upper $\alpha$ quantile of the simulated null distribution. The standard error is at most 0.07, 0.05 and 0.12 percentage points for the three quantities.}
 \end{table}

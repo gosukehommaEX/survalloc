@@ -1,34 +1,45 @@
-data_generate_supplement.R log -- 2026-12-29 17:41:19
+data_generate_supplement.R log -- 2026-12-30 01:48:14
 survalloc 0.1.0 loaded from C:/Users/i_lik/AppData/Local/R/win-library/4.6/survalloc
-git commit 09ff655; modified tracked files: M inst/scripts/README.md; M inst/scripts/data_generate_main.R; M inst/scripts/table_and_figure_manuscript.R; M inst/sup_info/data_generate_supplement.R; M inst/sup_info/table_and_figure_supplement.R
-Figure S1                                         0.1 sec
+git commit 435c45a; modified tracked files: M NEWS.md; M R/RcppExports.R; M R/accrual_multiplier.R; M R/dot-multipliers.R; M R/sim_logrank.R; M inst/scripts/README.md; M inst/scripts/data/csv/fig2_data_curve.csv; M inst/scripts/data/csv/sim_data_result.csv; M inst/scripts/data/csv/tab1_data_multiplier.csv; M inst/scripts/data/data_generate_main.log; M inst/scripts/data/fig1_data.rds; M inst/scripts/data/fig2_data.rds; M inst/scripts/data/fig4_data.rds; M inst/scripts/data/sessionInfo_data_generate_main.txt; M inst/scripts/data/sim_data.rds; M inst/scripts/data/tab1_data.rds; M inst/scripts/data/tab3_data.rds; M inst/scripts/data_generate_main.R; M inst/scripts/results/Figure1.eps; M inst/scripts/results/Figure2.eps; M inst/scripts/results/Figure3.eps; M inst/scripts/results/Figure4.eps; M inst/scripts/results/manuscript_numbers.csv; M inst/scripts/results/slides/Figure1_slide.eps; M inst/scripts/results/slides/Figure2_slide.eps; M inst/scripts/results/slides/Figure3_slide.eps; M inst/scripts/results/slides/Figure4_slide.eps; M inst/scripts/results/table1_examples.tex; M inst/scripts/results/table2_simulation.tex; M inst/scripts/simulation_functions.R; M inst/scripts/table_and_figure_manuscript.R; M inst/sup_info/data/data_generate_supplement.log; M inst/sup_info/data_generate_supplement.R; M inst/sup_info/table_and_figure_supplement.R; M man/accrual_multiplier.Rd; M man/sim_logrank.Rd; M src/RcppExports.cpp; M src/logrank.cpp; M tests/testthat/test-accrual_multiplier.R; M tests/testthat/test-print.accrual_multiplier.R; M tests/testthat/test-sim_logrank.R; M vignettes/survalloc.Rmd
+Figure S1                                         0.3 sec
 Saved inst/sup_info/data/figS1_data.rds
 Simulation with 15 cores, 400000 trials per condition
-Simulation: phase2, alternative                  67.1 sec
-Simulation: phase3, alternative                 303.8 sec
-Simulation: cv, alternative                    1479.5 sec
-Simulation: phase2, null                         61.4 sec
-Simulation: phase3, null                        313.8 sec
-Simulation: cv, null                           1393.6 sec
+Simulation: phase2, null                         55.8 sec
+Simulation: phase3, null                        296.3 sec
+Simulation: cv, null                           1397.9 sec
+Simulation: phase2, alternative                  54.9 sec
+Simulation: phase3, alternative                 264.8 sec
+Simulation: cv, alternative                    1257.2 sec
 Saved inst/sup_info/data/events_data.rds
 Simulation with 15 cores, 400000 trials per condition
-Simulation: 3, 0.6                              248.0 sec
-Simulation: 12, 0.6                             158.1 sec
-Simulation: 36, 0.6                              96.7 sec
-Simulation: 72, 0.6                              73.6 sec
-Simulation: 3, 0.7                              386.1 sec
-Simulation: 12, 0.7                             267.6 sec
-Simulation: 36, 0.7                             181.5 sec
-Simulation: 72, 0.7                             148.4 sec
+Simulation: 3, 0.6, null                        203.7 sec
+Simulation: 12, 0.6, null                       144.1 sec
+Simulation: 36, 0.6, null                        84.0 sec
+Simulation: 72, 0.6, null                        75.9 sec
+Simulation: 3, 0.7, null                        360.4 sec
+Simulation: 12, 0.7, null                       258.0 sec
+Simulation: 36, 0.7, null                       177.7 sec
+Simulation: 72, 0.7, null                       146.7 sec
+Simulation: 3, 0.6, alternative                 215.6 sec
+Simulation: 12, 0.6, alternative                142.6 sec
+Simulation: 36, 0.6, alternative                 84.5 sec
+Simulation: 72, 0.6, alternative                 71.5 sec
+Simulation: 3, 0.7, alternative                 365.6 sec
+Simulation: 12, 0.7, alternative                264.3 sec
+Simulation: 36, 0.7, alternative                173.8 sec
+Simulation: 72, 0.7, alternative                142.0 sec
 Saved inst/sup_info/data/maturity_data.rds
 Simulation with 15 cores, 400000 trials per condition
-Simulation: 0.7, 0                              455.2 sec
-Simulation: 1.5, 0                              503.7 sec
-Simulation: 1, 0                                291.4 sec
-Simulation: 1, 3                                299.9 sec
-Simulation: 1, 6                                279.1 sec
+Simulation: 0.7, 0, null                        447.1 sec
+Simulation: 1.5, 0, null                        423.0 sec
+Simulation: 1, 0, null                          247.0 sec
+Simulation: 0.7, 0, alternative                 471.3 sec
+Simulation: 1.5, 0, alternative                 490.9 sec
+Simulation: 1, 0, alternative                   230.0 sec
+Simulation: 1, 3, alternative                   274.6 sec
+Simulation: 1, 6, alternative                   250.7 sec
 Saved inst/sup_info/data/model_data.rds
-Table S3                                          2.7 sec
+Table S3                                          0.3 sec
 Saved inst/sup_info/data/pattern_data.rds
 Table S4                                          0.1 sec
 Saved inst/sup_info/data/interim_data.rds

@@ -84,7 +84,8 @@ Rcpp::NumericVector sim_logrank_cpp(int n_sim, double seed, double n_t,
                                     Rcpp::NumericVector start,
                                     Rcpp::NumericVector size, double a_K,
                                     double f, double z_crit, bool by_events,
-                                    double target, double effect_delay) {
+                                    double target, double effect_delay,
+                                    bool statistic) {
   std::mt19937_64 gen(static_cast<std::uint64_t>(seed));
   int K = start.size();
   // Cumulative proportion of the patients at the end of each interval
@@ -101,6 +102,8 @@ Rcpp::NumericVector sim_logrank_cpp(int n_sim, double seed, double n_t,
   double sum_events = 0.0;
   double sum_time = 0.0;
   double rejections = 0.0;
+  // Statistics of the single trials, kept on request
+  Rcpp::NumericVector all_z(statistic ? n_sim : 0);
   std::vector<double> entry, surv, drop, event_calendar;
   std::vector<int> arm;
   std::vector<Obs> x;
@@ -163,12 +166,15 @@ Rcpp::NumericVector sim_logrank_cpp(int n_sim, double seed, double n_t,
     sum_events += events;
     sum_time += analysis;
     if (z > z_crit) rejections += 1.0;
+    if (statistic) all_z[s] = z;
   }
   double mean_z = sum_z / n_sim;
-  return Rcpp::NumericVector::create(
+  Rcpp::NumericVector out = Rcpp::NumericVector::create(
     Rcpp::Named("reject") = rejections / n_sim,
     Rcpp::Named("events") = sum_events / n_sim,
     Rcpp::Named("time") = sum_time / n_sim,
     Rcpp::Named("mean_z") = mean_z,
     Rcpp::Named("var_z") = sum_z2 / n_sim - mean_z * mean_z);
+  if (statistic) out.attr("statistic") = all_z;
+  return out;
 }

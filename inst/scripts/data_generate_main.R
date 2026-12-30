@@ -23,13 +23,14 @@
 #
 # Running time (rough guide; the time of each step is written to the log)
 #   fig1, fig2, fig4, tab1, tab3 : a few seconds in total
-#   sim                          : about 3 hours divided by the number of cores
+#   sim                          : about 16 hours divided by the number of cores
 #
 # Outputs (relative to the package root)
 #   inst/scripts/data/fig1_data.rds    Figure 1 (duration and multiplier)
 #   inst/scripts/data/fig2_data.rds    Figure 2 (order of the multipliers)
-#   inst/scripts/data/sim_data.rds     Figure 3 and Table 2 (simulated power and
-#                                      type I error rate)
+#   inst/scripts/data/sim_data.rds     Figure 3 and Table 2 (simulated power,
+#                                      size-adjusted power and type I error
+#                                      rate)
 #   inst/scripts/data/fig4_data.rds    Figure 4 (late start of faster accrual)
 #   inst/scripts/data/tab1_data.rds    Table 1 (multipliers of the examples)
 #   inst/scripts/data/tab3_data.rds    Table 3 (largest allocation ratios)
@@ -210,25 +211,13 @@ if (RUN[["fig2"]]) {
 # (HR_true = 1) of the log-rank test at the end of the 1:1 trial
 # =============================================================================
 if (RUN[["sim"]]) {
-  log_msg("Simulation with %d cores, %d trials per condition", N_CORES,
-          SETTINGS$N_SIM)
-  workers <- start_workers(N_CORES)
   cases <- expand.grid(example = names(EXAMPLES),
                        hypothesis = c("alternative", "null"),
                        stringsAsFactors = FALSE)
-  sim <- tryCatch({
-    do.call(rbind, lapply(seq_len(nrow(cases)), function(k) {
-      x <- EXAMPLES[[cases$example[k]]]
-      HR_true <- if (cases$hypothesis[k] == "null") 1 else x$HR
-      out <- run_step(paste("Simulation:", cases$example[k],
-                            cases$hypothesis[k]), {
-        run_simulation(workers, c(x, list(r = SETTINGS$R, HR_true = HR_true)),
-                       setting = k, n_sim = SETTINGS$N_SIM,
-                       n_block = SETTINGS$N_BLOCK, seed = SETTINGS$SEED)
-      })
-      cbind(cases[k, ], out, row.names = NULL)
-    }))
-  }, finally = parallel::stopCluster(workers))
+  sim <- simulate_cases(cases, function(k) {
+    x <- EXAMPLES[[cases$example[k]]]
+    c(x, list(HR_true = if (cases$hypothesis[k] == "null") 1 else x$HR))
+  }, null_row = c(4:6, 4:6))
   save_data(list(result = sim), "sim_data")
 }
 
@@ -249,24 +238,49 @@ if (RUN[["fig4"]]) {
 }
 
 # =============================================================================
-# Table 1: multipliers and sample sizes of the three examples. The sample size
-# of the control group is rounded up, and that of the treatment group is r
-# times this number.
+# Table 1: multipliers, sample sizes and expected numbers of events at the end
+# of the 1:1 trial for the three examples. The sample size of the control group
+# is rounded up, and that of the treatment group is r times this number.
+# type1 is the approximate type I error rate from the expansion in the
+# Supporting Information for the multiplier kappa_0. The data frame literature
+# contains the multipliers for the two examples of Freidlin and Korn (2024)
+# with 2:1 randomization, whose accrual and follow-up periods are given.
 # =============================================================================
 if (RUN[["tab1"]]) {
   tab1 <- run_step("Table 1", {
     rows <- lapply(names(EXAMPLES), function(example) {
       out <- do.call(survalloc::accrual_multiplier,
                      c(EXAMPLES[[example]], list(r = c(1, SETTINGS$R))))
-      n_c <- ceiling(out$result$kappa_0 * out$reference$N / (1 + out$result$r))
+      r   <- out$result$r
+      N   <- out$result$kappa_0 * out$reference$N
+      n_c <- ceiling(N / (1 + r))
+      events <- n_c * (r * out$reference$prob_t + out$reference$prob_c)
+      # With HR = 1 every patient has the event probability prob_c
+      z <- stats::qnorm(1 - out$design$alpha)
+      A <- sqrt(r / (1 + r)^2 * N * out$reference$prob_c)
+      type1 <- out$design$alpha + stats::dnorm(z) * (r - 1) / (r + 1) / A *
+        ((1 - out$slope) / 2 + (z^2 - 1) / 6)
       list(multiplier = cbind(example = example, out$result, n_c = n_c,
-                              n_t = out$result$r * n_c,
-                              N = (1 + out$result$r) * n_c),
+                              n_t = r * n_c, N = (1 + r) * n_c,
+                              events = events, type1 = type1),
            reference = cbind(example = example, out$reference,
                              theta = out$theta))
     })
+    # Control median of 18 months, and 80% survival at 6 years
+    literature <- data.frame(HR = c(0.75, 0.5), a_K = c(48, 60), f = c(36, 48),
+                             hazard_c = c(log(2) / 18, -log(0.8) / 72))
+    literature$theta <- vapply(1:2, function(i) {
+      x <- literature[i, ]
+      phi <- survalloc::prob_event(HR = c(x$HR, 1), hazard_c = x$hazard_c,
+                                   a_K = x$a_K, f = x$f)
+      phi[1L] / phi[2L]
+    }, numeric(1))
+    # kappa_R for r = 2
+    literature$kappa_R <- 3 * (1 + 2 * literature$theta) /
+      (4 * (1 + literature$theta))
     list(multiplier = do.call(rbind, lapply(rows, `[[`, "multiplier")),
          reference  = do.call(rbind, lapply(rows, `[[`, "reference")),
+         literature = literature,
          size = survalloc::arm_cost(r = SETTINGS$R)$result)
   })
   save_data(tab1, "tab1_data")

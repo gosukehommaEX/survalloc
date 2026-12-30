@@ -1,8 +1,9 @@
 # Expected values: Python. kappa_S is the multiplier with which the r:1 trial
 # has the duration of the 1:1 trial (bisection). kappa_F and kappa_R are ratios
 # of the total sample sizes of the formulas at the duration of the 1:1 trial.
-# kappa_LR uses a numerical derivative of the event probability; the formula of
-# kappa_LR is checked by simulation in inst/validation.
+# kappa_LR is found from the approximate moments of the log-rank statistic by a
+# root search for equal power at equal type I error rate and the limit of a
+# small effect, without its closed form.
 test_that("the multipliers match independent searches", {
   x <- call_with(accrual_multiplier, phase3, r = c(2, 3))
   expect_equal(x$theta, 0.7739195079207923, tolerance = 1e-9)
@@ -11,8 +12,8 @@ test_that("the multipliers match independent searches", {
                tolerance = 1e-9)
   expect_equal(x$result$kappa_R, c(1.0772074230814035, 1.2483687521447175),
                tolerance = 1e-9)
-  expect_equal(x$result$kappa_LR, c(1.1086914608916143, 1.3043403749184255),
-               tolerance = 1e-6)
+  expect_equal(x$result$kappa_LR, c(1.1249035928999207, 1.3331619429458155),
+               tolerance = 1e-7)
   expect_equal(x$result$kappa_S, c(1.1749129952888921, 1.4240806450205743),
                tolerance = 1e-9)
   x <- call_with(accrual_multiplier, stepwise, r = c(2, 3))
@@ -25,8 +26,8 @@ test_that("the multipliers match independent searches", {
                tolerance = 1e-9)
   x <- call_with(accrual_multiplier, weibull, r = c(2, 3))
   expect_equal(x$slope, 0.5750443846497255, tolerance = 1e-6)
-  expect_equal(x$result$kappa_LR, c(1.1088162843133982, 1.3045622832238188),
-               tolerance = 1e-6)
+  expect_equal(x$result$kappa_LR, c(1.126282391311494, 1.3356131401154212),
+               tolerance = 1e-7)
   expect_equal(x$result$kappa_S, c(1.1684067606959885, 1.4120189015165736),
                tolerance = 1e-7)
 })

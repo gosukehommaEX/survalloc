@@ -17,11 +17,11 @@
   kappa_0 <- (1 + r)^2 / (4 * r)
   # Balance of the two formulas around kappa_0: their product is kappa_0^2
   balance <- function(x) (1 + r) * (1 + x) / (2 * (1 + r * x))
-  # Correction of kappa_0 from the expansion of the log-rank statistic
+  # Correction of kappa_0 from the expansion of the log-rank statistic, with
+  # critical values that give both trials the type I error rate alpha
   z_a <- qnorm(1 - alpha)
   z_b <- qnorm(power)
-  correction <- slope * z_b / (z_a + z_b) - slope / 2 -
-    (1 - slope + (z_b^2 - 1) / 3) / (z_a + z_b)^2
+  correction <- (z_a - z_b) * (2 - 3 * slope) / (6 * (z_a + z_b))
   data.frame(
     r             = r,
     kappa_F       = (1 + r) / 2 * (1 + r * HR)^2 / (r * (1 + HR)^2) *

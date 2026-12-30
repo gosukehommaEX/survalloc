@@ -85,6 +85,35 @@ test_that("the seed makes the result reproducible", {
   expect_identical(runif(1), u)
 })
 
+test_that("the statistics of the simulated trials are returned on request", {
+  run <- function(...) {
+    call_with(sim_logrank, phase3, kappa = c(1, 1.2), n_sim = 500, seed = 3,
+              ...)
+  }
+  x <- run(statistic = TRUE)
+  y <- run()
+  expect_null(y$statistic)
+  expect_identical(x$result, y$result)
+  expect_identical(dim(x$statistic), c(500L, 3L))
+  expect_equal(colMeans(x$statistic), x$result$mean_z)
+  expect_equal(colMeans(x$statistic > qnorm(0.975)), x$result$reject)
+  expect_equal(apply(x$statistic, 2, var) * 499 / 500, x$result$var_z)
+})
+
+# Expected value: separate C++ program, 1,000,000 trials under each hypothesis;
+# the critical value is the upper 2.5% quantile under the null hypothesis.
+test_that("the size-adjusted power matches an independent simulation", {
+  run <- function(HR_true, seed) {
+    call_with(sim_logrank, phase3, r = 2, kappa = 1.125, HR_true = HR_true,
+              n_sim = 8000, seed = seed, statistic = TRUE)$statistic
+  }
+  critical <- apply(run(1, 11), 2, quantile, probs = 0.975)
+  power <- colMeans(sweep(run(0.7, 12), 2, critical) > 0)
+  # Standard error 0.6 percentage points, with that of the critical value
+  expect_lt(max(abs(power - c(0.898337, 0.898925))), 0.025)
+  expect_lt(max(abs(critical - c(1.96404, 1.98138))), 0.1)
+})
+
 test_that("invalid inputs are rejected", {
   bad <- function(...) call_with(sim_logrank, phase3, ...)
   expect_error(bad(r = 0.5), "'r'")
@@ -94,5 +123,6 @@ test_that("invalid inputs are rejected", {
   expect_error(bad(seed = -1), "'seed'")
   expect_error(bad(HR_true = 0), "'HR_true'")
   expect_error(bad(effect_delay = -1), "'effect_delay'")
+  expect_error(bad(statistic = NA), "'statistic'")
   expect_error(bad(analysis = "both"), "should be one of")
 })

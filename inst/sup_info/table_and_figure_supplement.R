@@ -108,16 +108,15 @@ example_label <- function(x) {
   factor(SET$LABELS[x], levels = unname(SET$LABELS))
 }
 ratio_label <- function(r) factor(paste0(r, ":1"), paste0(SET$R, ":1"))
-METHODS <- c("kappa_F", "kappa_R", "kappa_LR", "kappa_0", "kappa_S")
-METHOD_COLOURS <- stats::setNames(OKABE[c(1, 2, 8, 6, 5)], METHODS)
+# kappa_LR, which is nearly the same as kappa_0, is simulated but not shown
+METHODS <- c("kappa_F", "kappa_R", "kappa_0", "kappa_S")
+METHOD_COLOURS <- stats::setNames(OKABE[c(1, 2, 6, 5)], METHODS)
 METHOD_LABELS <- c(kappa_F  = expression(kappa[F]),
                    kappa_R  = expression(kappa[R]),
-                   kappa_LR = expression(kappa[LR]),
                    kappa_0  = expression(kappa[0]),
                    kappa_S  = expression(kappa[S]))
 METHOD_TEX <- c(kappa_F = "$\\kappa_{\\rm F}$", kappa_R = "$\\kappa_{\\rm R}$",
-                kappa_LR = "$\\kappa_{\\rm LR}$", kappa_0 = "$\\kappa_{0}$",
-                kappa_S = "$\\kappa_{\\rm S}$")
+                kappa_0 = "$\\kappa_{0}$", kappa_S = "$\\kappa_{\\rm S}$")
 
 # =============================================================================
 # Figure S1: multipliers for several hazard ratios and dropout probabilities
@@ -143,14 +142,16 @@ pS1 <- ggplot(d1, aes(x = .data$r, y = .data$kappa, colour = .data$method,
 save_figure(pS1, "FigureS1", width = 16, height = 14)
 
 # =============================================================================
-# Figure S2: difference in power from the 1:1 trial for several follow-up times
+# Figure S2: difference in size-adjusted power from the 1:1 trial for several
+# follow-up times
 # =============================================================================
 mat <- maturity_data$result
-d2 <- mat[mat$method != "1:1", ]
+mat <- mat[mat$hypothesis == "alternative", ]
+d2 <- mat[mat$method %in% METHODS, ]
 d2$panel_r  <- ratio_label(d2$r)
 d2$panel_HR <- paste("HR =", d2$HR)
 d2$method   <- factor(d2$method, METHODS)
-pS2 <- ggplot(d2, aes(x = .data$f, y = 100 * .data$difference,
+pS2 <- ggplot(d2, aes(x = .data$f, y = 100 * .data$difference_adjusted,
                       colour = .data$method, shape = .data$method)) +
   geom_hline(yintercept = 0, colour = "grey50", linewidth = LW / 2) +
   geom_line(linewidth = LW, show.legend = FALSE) +
@@ -158,33 +159,39 @@ pS2 <- ggplot(d2, aes(x = .data$f, y = 100 * .data$difference,
   facet_grid(panel_HR ~ panel_r) +
   scale_x_continuous(breaks = sort(unique(d2$f))) +
   scale_colour_manual(values = METHOD_COLOURS, labels = METHOD_LABELS) +
-  scale_shape_manual(values = c(15, 17, 1, 19, 18), labels = METHOD_LABELS) +
+  scale_shape_manual(values = c(15, 17, 19, 18), labels = METHOD_LABELS) +
   labs(x = "Follow-up time after the end of accrual (months)",
-       y = "Difference in power (percentage points)", colour = "Multiplier",
-       shape = "Multiplier") +
+       y = "Difference in size-adjusted power (percentage points)",
+       colour = "Multiplier", shape = "Multiplier") +
   theme_paper()
 save_figure(pS2, "FigureS2", width = 16, height = 12)
 
 # =============================================================================
-# Table S1: power and type I error rate of the event-driven analysis
+# Table S1: power, type I error rate and size-adjusted power of the
+# event-driven analysis
 # =============================================================================
 ev <- events_data$result
-# Values (%) of one multiplier for the ratios SET$R, or of the 1:1 trial
-rate <- function(x, method, digits) {
+# Values (%) of one multiplier for the ratios SET$R, or the value of the 1:1
+# trial over the three columns
+rate <- function(x, column, method, digits) {
   x <- x[x$method == method, ]
-  if (method == "1:1") return(fmt(100 * x$reject, digits))
-  paste(fmt(100 * x$reject[match(SET$R, x$r)], digits), collapse = " & ")
+  if (method == "1:1") {
+    return(paste0("\\multicolumn{3}{c}{", fmt(100 * x[[column]], digits), "}"))
+  }
+  paste(fmt(100 * x[[column]][match(SET$R, x$r)], digits), collapse = " & ")
+}
+row_name <- function(method) {
+  if (method == "1:1") "1:1 trial" else METHOD_TEX[[method]]
 }
 tabS1_block <- function(example) {
   alt  <- ev[ev$example == example & ev$hypothesis == "alternative", ]
   null <- ev[ev$example == example & ev$hypothesis == "null", ]
-  c(paste0("\\multicolumn{7}{l}{", SET$LABELS[[example]], " ($\\alpha = ",
+  c(paste0("\\multicolumn{10}{l}{", SET$LABELS[[example]], " ($\\alpha = ",
            SET$EXAMPLES[[example]]$alpha, "$, $1 - \\beta = ",
            SET$EXAMPLES[[example]]$power, "$)} \\\\"),
-    paste0("1:1 trial & \\multicolumn{3}{c}{", rate(alt, "1:1", 1),
-           "} & \\multicolumn{3}{c}{", rate(null, "1:1", 2), "} \\\\"),
-    vapply(METHODS, function(m) {
-      paste0(METHOD_TEX[[m]], " & ", rate(alt, m, 1), " & ", rate(null, m, 2),
+    vapply(c("1:1", METHODS), function(m) {
+      paste0(row_name(m), " & ", rate(alt, "reject", m, 1), " & ",
+             rate(null, "reject", m, 2), " & ", rate(alt, "adjusted", m, 1),
              " \\\\")
     }, character(1L)))
 }
@@ -192,17 +199,18 @@ n_sim_text <- formatC(SET$N_SIM, format = "d", big.mark = ",")
 tabS1_lines <- c(
   "\\begin{table}[p]",
   "\\centering",
-  paste0("\\caption{Simulated power and type I error rate (\\%) of the ",
-         "one-sided log-rank test when each trial is analyzed at the number ",
-         "of events expected at the end of the trial (", n_sim_text,
-         " simulated trials for each value).}"),
+  paste0("\\caption{Simulated power, type I error rate and size-adjusted ",
+         "power (\\%) of the one-sided log-rank test when each trial is ",
+         "analyzed at the number of events expected at the end of the trial (",
+         n_sim_text, " simulated trials for each value).}"),
   "\\label{tab:events}",
-  "\\begin{tabular}{lrrrrrr}",
+  "\\begin{tabular}{lrrrrrrrrr}",
   "\\toprule",
   paste0(" & \\multicolumn{3}{c}{Power} & ",
-         "\\multicolumn{3}{c}{Type I error rate} \\\\"),
-  "\\cmidrule(lr){2-4} \\cmidrule(lr){5-7}",
-  paste0("Multiplier & ", paste(rep(paste0(SET$R, ":1"), 2), collapse = " & "),
+         "\\multicolumn{3}{c}{Type I error rate} & ",
+         "\\multicolumn{3}{c}{Size-adjusted power} \\\\"),
+  "\\cmidrule(lr){2-4} \\cmidrule(lr){5-7} \\cmidrule(lr){8-10}",
+  paste0("Multiplier & ", paste(rep(paste0(SET$R, ":1"), 3), collapse = " & "),
          " \\\\"),
   "\\midrule",
   tabS1_block("phase2"),
@@ -220,6 +228,7 @@ write_tex(tabS1_lines, file.path(results_dir, "tableS1_events.tex"))
 # Table S2: Weibull survival times and delayed treatment effect
 # =============================================================================
 mod <- model_data$result
+mod <- mod[mod$hypothesis == "alternative", ]
 cases <- unique(mod[c("shape", "effect_delay")])
 tabS2_row <- function(k) {
   x <- mod[mod$shape == cases$shape[k] &
@@ -231,10 +240,10 @@ tabS2_row <- function(k) {
   } else {
     "Exponential, proportional hazards"
   }
-  c(paste0("\\multicolumn{4}{l}{", title, "} \\\\"),
-    paste0("1:1 trial & \\multicolumn{3}{c}{", rate(x, "1:1", 1), "} \\\\"),
-    vapply(METHODS, function(m) {
-      paste0(METHOD_TEX[[m]], " & ", rate(x, m, 1), " \\\\")
+  c(paste0("\\multicolumn{7}{l}{", title, "} \\\\"),
+    vapply(c("1:1", METHODS), function(m) {
+      paste0(row_name(m), " & ", rate(x, "reject", m, 1), " & ",
+             rate(x, "adjusted", m, 1), " \\\\")
     }, character(1L)))
 }
 tabS2_body <- unlist(lapply(seq_len(nrow(cases)), function(k) {
@@ -243,14 +252,17 @@ tabS2_body <- unlist(lapply(seq_len(nrow(cases)), function(k) {
 tabS2_lines <- c(
   "\\begin{table}[p]",
   "\\centering",
-  paste0("\\caption{Simulated power (\\%) of the one-sided log-rank test in ",
-         "the phase 3 oncology example with Weibull survival times and with a ",
-         "treatment effect that starts after a delay (", n_sim_text,
-         " simulated trials for each value).}"),
+  paste0("\\caption{Simulated power and size-adjusted power (\\%) of the ",
+         "one-sided log-rank test in the phase 3 oncology example with Weibull ",
+         "survival times and with a treatment effect that starts after a ",
+         "delay (", n_sim_text, " simulated trials for each value).}"),
   "\\label{tab:model}",
-  "\\begin{tabular}{l@{\\hspace{3em}}r@{\\hspace{2em}}r@{\\hspace{2em}}r}",
+  "\\begin{tabular}{lrrrrrr}",
   "\\toprule",
-  paste0("Multiplier & ", paste(paste0(SET$R, ":1"), collapse = " & "),
+  paste0(" & \\multicolumn{3}{c}{Power} & ",
+         "\\multicolumn{3}{c}{Size-adjusted power} \\\\"),
+  "\\cmidrule(lr){2-4} \\cmidrule(lr){5-7}",
+  paste0("Multiplier & ", paste(rep(paste0(SET$R, ":1"), 2), collapse = " & "),
          " \\\\"),
   "\\midrule",
   tabS2_body,
@@ -261,7 +273,9 @@ tabS2_lines <- c(
   paste0("\\parbox{\\textwidth}{\\footnotesize The control median is 18 ",
          "months for all distributions. The trials are designed for ",
          "proportional hazards; with a delay, the hazard ratio is 1 until the ",
-         "start of the effect.}"),
+         "start of the effect. The case of exponential survival times with ",
+         "proportional hazards is that of Table~2 of the main article, ",
+         "simulated again with other random numbers.}"),
   "\\end{table}"
 )
 write_tex(tabS2_lines, file.path(results_dir, "tableS2_model.tex"))
@@ -361,15 +375,19 @@ add_num <- function(key, value, digits, description, source) {
                                stringsAsFactors = FALSE)
 }
 
-# Smallest and largest difference in power with kappa_0 (percentage points)
+# Smallest and largest difference in power (_min, _max) and in size-adjusted
+# power (_adjusted_min, _adjusted_max) with kappa_0 (percentage points)
 add_range <- function(key, x, description, source) {
-  x <- 100 * x$difference[x$method == "kappa_0"]
-  add_num(paste0(key, "_min"), min(x), 1,
-          paste("Smallest difference in power with kappa_0,", description),
-          source)
-  add_num(paste0(key, "_max"), max(x), 1,
-          paste("Largest difference in power with kappa_0,", description),
-          source)
+  for (suffix in c("", "_adjusted")) {
+    y    <- 100 * x[[paste0("difference", suffix)]][x$method == "kappa_0"]
+    name <- if (suffix == "") "power" else "size-adjusted power"
+    add_num(paste0(key, suffix, "_min"), min(y), 1,
+            paste0("Smallest difference in ", name, " with kappa_0, ",
+                   description), source)
+    add_num(paste0(key, suffix, "_max"), max(y), 1,
+            paste0("Largest difference in ", name, " with kappa_0, ",
+                   description), source)
+  }
 }
 add_range("events_diff", ev[ev$hypothesis == "alternative", ],
           "event-driven analysis", "events_data$result")
@@ -378,6 +396,16 @@ add_range("weibull_diff", mod[mod$shape != 1, ], "Weibull survival times",
           "model_data$result")
 add_range("late_effect_diff", mod[mod$effect_delay > 0, ],
           "delayed treatment effect", "model_data$result")
+# Largest absolute difference in size-adjusted power with kappa_0 over the
+# analyses with proportional hazards (Table S1, Figure S2 and Table S2)
+x <- rbind(ev[c("method", "difference_adjusted")],
+           mat[c("method", "difference_adjusted")],
+           mod[mod$effect_delay == 0, c("method", "difference_adjusted")])
+x <- x$difference_adjusted[x$method == "kappa_0"]
+add_num("sensitivity_adjusted_max", 100 * max(abs(x), na.rm = TRUE), 1,
+        paste("Largest absolute difference in size-adjusted power with",
+              "kappa_0, all analyses with proportional hazards"),
+        "events_data, maturity_data, model_data")
 # Largest change of kappa_S by the accrual pattern
 constant <- pat[pat$pattern == "constant", ]
 change <- abs(pat$kappa_S - constant$kappa_S[match(paste(pat$example, pat$r),

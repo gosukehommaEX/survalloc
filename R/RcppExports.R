@@ -5,7 +5,7 @@
     .Call(`_survalloc_logrank_cpp`, time, event, treat)
 }
 
-.sim_logrank_cpp <- function(n_sim, seed, n_t, n_c, hazard_c, HR, shape, gamma, start, size, a_K, f, z_crit, by_events, target, effect_delay) {
-    .Call(`_survalloc_sim_logrank_cpp`, n_sim, seed, n_t, n_c, hazard_c, HR, shape, gamma, start, size, a_K, f, z_crit, by_events, target, effect_delay)
+.sim_logrank_cpp <- function(n_sim, seed, n_t, n_c, hazard_c, HR, shape, gamma, start, size, a_K, f, z_crit, by_events, target, effect_delay, statistic) {
+    .Call(`_survalloc_sim_logrank_cpp`, n_sim, seed, n_t, n_c, hazard_c, HR, shape, gamma, start, size, a_K, f, z_crit, by_events, target, effect_delay, statistic)
 }
 

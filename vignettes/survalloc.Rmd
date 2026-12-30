@@ -62,7 +62,9 @@ s <- sim_logrank(HR = 0.7, hazard_c = log(2) / 18, omega_k = 50, f = 12,
 s
 ```
 
-With `HR_true = 1` the function gives the type I error rate. With
+With `HR_true = 1` the function gives the type I error rate, which is slightly
+higher with 2:1 than with 1:1 allocation. The examples of `sim_logrank()` show how
+to compare the power at the same type I error rate. With
 `analysis = "events"` the trial is analyzed at the target number of events, and
 with `effect_delay` the treatment effect starts after a delay.
 
