@@ -21,5 +21,5 @@
 "ratio32_diff_adjusted_max",0.0999999999999943,1,"0.1","Largest difference in size-adjusted power with kappa_0, 3:2 randomization","ratio32_data$result"
 "ratio32_adjusted_max",0.200000000000003,1,"0.2","Largest absolute difference in size-adjusted power with kappa_0, 3:2 randomization","ratio32_data$result"
 "sensitivity_adjusted_max",0.389499999999998,1,"0.4","Largest absolute difference in size-adjusted power with kappa_0, all analyses with proportional hazards","events_data, maturity_data, model_data"
-"pattern_change_kappaS",0.00517597566731132,3,"0.005","Largest change of kappa_S by the accrual pattern","pattern_data$result"
+"pattern_change_kappaS",0.00534924953397775,3,"0.005","Largest change of kappa_S by the accrual pattern","pattern_data$result"
 "interim_delay_max",0.14762157316893,2,"0.15","Largest delay of an interim analysis (months)","interim_data$result"

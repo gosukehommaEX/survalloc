@@ -344,7 +344,9 @@ tab1_lines <- c(
   "\\end{tabular}",
   "",
   "\\smallskip",
-  paste0("\\parbox{\\textwidth}{\\footnotesize HR, hazard ratio; $f$, ",
+  paste0("\\parbox{\\textwidth}{\\footnotesize $\\kappa_{\\rm LR}$, ",
+         "first-order approximation~\\eqref{eq:kappaLR}; ",
+         "HR, hazard ratio; $f$, ",
          "follow-up time after the end of accrual (months); $d$, annual ",
          "dropout probability; $\\omega_{1}$, accrual rate of the 1:1 trial ",
          "(patients per month); $\\tau_{1}$, duration of the 1:1 trial ",
@@ -626,6 +628,10 @@ add_num("phase3_events_r1", x$events[x$r == 1], 0,
         "Expected events of the 1:1 trial, phase3", "tab1_data$multiplier")
 add_num("phase3_events_r2", x$events[x$r == 2], 0,
         "Expected events for kappa_0, 2:1, phase3", "tab1_data$multiplier")
+for (m in c("kappa_F", "kappa_R", "kappa_S")) {
+  add_num(paste0("phase3_", m, "_r2"), x[[m]][x$r == 2], 3,
+          paste0(m, ", 2:1, phase3"), "tab1_data$multiplier")
+}
 rate <- SET$EXAMPLES$phase3$omega_k
 add_num("phase3_rate_r2", rate * x$kappa_0[x$r == 2], 0,
         "Accrual rate for kappa_0, 2:1, phase3 (patients per month)",

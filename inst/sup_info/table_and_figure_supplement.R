@@ -305,7 +305,7 @@ tabS3_body <- unlist(lapply(names(SET$EXAMPLES), function(example) {
 tabS3_lines <- c(
   "\\begin{table}[p]",
   "\\centering",
-  "\\caption{Multipliers for three accrual patterns.}",
+  "\\caption{Multipliers for four accrual patterns.}",
   "\\label{tab:pattern}",
   "\\begin{tabular}{lrrrrrrrr}",
   "\\toprule",
@@ -323,7 +323,9 @@ tabS3_lines <- c(
   paste0("\\parbox{\\textwidth}{\\footnotesize The rate changes in the middle ",
          "of the accrual period of the 1:1 trial with a constant rate: from ",
          "50\\% to 150\\% of this rate (increasing) or from 150\\% to 50\\% ",
-         "(decreasing). $\\tau_{1}$, duration of the 1:1 trial (months); ",
+         "(decreasing). In the ramp-up, it is 50\\% of this rate in the ",
+         "first 6 months and equal to it afterwards. ",
+         "$\\tau_{1}$, duration of the 1:1 trial (months); ",
          "$\\theta$, ratio of the event probabilities of the two groups.}"),
   "\\end{table}"
 )

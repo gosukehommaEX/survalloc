@@ -232,18 +232,19 @@ if (RUN[["model"]]) {
 # =============================================================================
 # Table S3: accrual pattern. The rate changes in the middle of the accrual
 # period of the 1:1 trial with a constant rate: 50% and 150% of this rate
-# (increasing) or 150% and 50% (decreasing).
+# (increasing) or 150% and 50% (decreasing). In the ramp-up it is 50% of this
+# rate in the first 6 months and equal to it afterwards.
 # =============================================================================
 if (RUN[["pattern"]]) {
   pattern <- run_step("Table S3", {
     factors <- list(constant = c(1, 1), increasing = c(0.5, 1.5),
-                    decreasing = c(1.5, 0.5))
+                    decreasing = c(1.5, 0.5), "ramp-up" = c(0.5, 1))
     rows <- do.call(rbind, lapply(names(EXAMPLES), function(example) {
       x <- EXAMPLES[[example]]
       middle <- do.call(survalloc::design_surv, x)$result$a_K / 2
       do.call(rbind, lapply(names(factors), function(name) {
         y <- x
-        y$a_k     <- c(0, middle)
+        y$a_k     <- c(0, if (name == "ramp-up") 6 else middle)
         y$omega_k <- x$omega_k * factors[[name]]
         out <- do.call(survalloc::accrual_multiplier,
                        c(y, list(r = SETTINGS$R)))
